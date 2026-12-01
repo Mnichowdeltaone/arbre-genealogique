@@ -139,6 +139,16 @@ details>summary{cursor:pointer}
 .res a.plr .rd{color:var(--acc)}
 .refbar{position:sticky;top:65px;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px max(3vw,12px);background:light-dark(#fff4e0,#33291a);border-bottom:1px solid var(--line);font-size:14px}.refbar[hidden]{display:none}.refbar .btn{min-height:36px}
 .form1{display:grid;gap:12px;max-width:440px;margin:14px auto 0;text-align:left}.lab{display:grid;gap:4px;font-size:14px;font-weight:500}.lab input[type=file]{font-size:15px;padding:8px 0}.ck{display:flex;gap:8px;align-items:center;font-size:14px}.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.old{text-decoration:line-through;opacity:.7}.btn:disabled{opacity:.5}
+.tl2{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.tl2::before{content:"";position:absolute;left:61px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl2 li{display:grid;grid-template-columns:48px 28px minmax(0,1fr);align-items:start;padding:7px 0}
+.tl2 .ty{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:16px;text-align:right;font-variant-numeric:tabular-nums;padding-top:1px}
+.tl2 .dot{width:12px;height:12px;border-radius:50%;margin:5px auto 0;background:var(--acc);box-shadow:0 0 0 3px var(--bg);position:relative}
+.tl2 .tl{font-weight:600}.tl2 .td{font-size:15px}.tl2 .tm{font-size:13px;color:var(--mut)}
+.tl2 .k-fam .dot{background:var(--f)}.tl2 .k-kid .dot{background:var(--m)}.tl2 .k-fam .tl,.tl2 .k-kid .tl{font-weight:500}
+.tl2 .k-hist .dot{background:var(--bg);border:2px solid var(--missl);width:10px;height:10px}
+.tl2 .k-hist .ty,.tl2 .k-hist .tl{color:var(--mut);font-weight:400;font-style:italic}.tl2 .k-hist .ty{font-style:normal;font-size:14px}
+.tl2 .k-hist{padding:4px 0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -386,6 +396,7 @@ function route(){
  if(m=h.match(/^p-(.+)$/)){if(I(m[1]))return viewPerson(m[1])}
  if(m=h.match(/^arbre-(.+)$/)){if(I(m[1]))return viewFan(m[1])}
  if(m=h.match(/^desc-(.+)$/)){if(I(m[1]))return viewDesc(m[1])}
+ if(m=h.match(/^vie-(.+)$/)){if(I(m[1]))return viewLife(m[1])}
  if(h==='noms')return viewNames();
  if(m=h.match(/^nom-(\d+)$/))return viewSurname(+m[1]);
  if(h==='manques')return viewMissing();
@@ -419,7 +430,8 @@ function personHTML(id){
   <div class="badges">${rel?`<span class="b">${esc(rel)}</span>`:''}${sosa?`<span class="b g">Sosa ${sosa.sosa}</span>`:''}${ROOT===id?'<span class="b g">Référence</span>':''}</div>
   ${crumbs(id)}
   <div class="acts">
-   <a class="btn p" href="#arbre-${esc(id)}">Éventail</a>
+   <a class="btn p" href="#vie-${esc(id)}">Chronologie</a>
+   <a class="btn" href="#arbre-${esc(id)}">Éventail</a>
    <a class="btn" href="#desc-${esc(id)}">Descendance${descCount(id)?' ('+descCount(id)+')':''}</a>
    <button class="btn" data-fav="${esc(id)}" aria-pressed="${fav}"><span class="star">${fav?'★':'☆'}</span>${fav?'Favori':'Épingler'}</button>
    ${ROOT!==id?`<button class="btn" data-root="${esc(id)}">Définir comme référence</button>`:''}
@@ -727,6 +739,120 @@ async function viewNews(){setNav('');
    ${!r.added.length&&!r.changed.length&&!r.removed.length?'<p class="meta">Aucune différence entre ces deux versions.</p>':''}`}
   catch(e){box.innerHTML=`<p class="meta">${esc(e.message)}</p>`}};
  $('#va').onchange=run;$('#vb').onchange=run;run()}
+
+/* ---------- chronologie de vie ---------- */
+const HIST=[
+[1598,4,13,'Édit de Nantes : liberté de culte pour les protestants'],
+[1610,5,14,'Assassinat d’Henri IV ; Louis XIII roi'],
+[1618,0,0,'Début de la guerre de Trente Ans (1618–1648)'],
+[1643,5,14,'Mort de Louis XIII ; Louis XIV roi à 4 ans'],
+[1648,0,0,'La Fronde (1648–1653)'],
+[1661,3,9,'Début du règne personnel de Louis XIV'],
+[1685,10,18,'Révocation de l’édit de Nantes'],
+[1693,0,0,'Grande famine (1693–1694)'],
+[1709,1,0,'« Grand Hiver » et famine'],
+[1715,9,1,'Mort de Louis XIV ; Régence'],
+[1720,0,0,'Peste de Marseille (1720–1722)'],
+[1756,0,0,'Guerre de Sept Ans (1756–1763)'],
+[1774,5,10,'Louis XVI roi'],
+[1789,7,14,'Prise de la Bastille : début de la Révolution'],
+[1790,3,4,'Création des départements'],
+[1792,9,21,'Abolition de la royauté ; Ire République'],
+[1793,1,21,'Exécution de Louis XVI'],
+[1795,4,7,'Adoption du système métrique'],
+[1799,11,9,'Coup d’État du 18 Brumaire : Bonaparte au pouvoir'],
+[1804,3,21,'Promulgation du Code civil'],
+[1804,12,2,'Sacre de Napoléon Ier'],
+[1812,0,0,'Campagne de Russie'],
+[1815,6,18,'Waterloo ; retour de Louis XVIII'],
+[1816,0,0,'« Année sans été » : récoltes perdues'],
+[1824,9,16,'Charles X roi'],
+[1830,7,27,'Révolution de Juillet ; Louis-Philippe roi'],
+[1832,0,0,'Épidémie de choléra'],
+[1833,6,28,'Loi Guizot : une école primaire par commune'],
+[1848,2,24,'Révolution ; IIe République et suffrage universel masculin'],
+[1848,4,27,'Abolition de l’esclavage dans les colonies'],
+[1852,12,2,'Second Empire : Napoléon III empereur'],
+[1854,0,0,'Guerre de Crimée (1854–1856)'],
+[1870,7,19,'Guerre franco-prussienne'],
+[1870,9,4,'Proclamation de la IIIe République'],
+[1871,3,18,'Commune de Paris (mars–mai 1871)'],
+[1882,3,28,'Lois Ferry : école gratuite, laïque et obligatoire'],
+[1889,5,6,'Exposition universelle et tour Eiffel'],
+[1894,0,0,'Affaire Dreyfus (1894–1906)'],
+[1905,12,9,'Loi de séparation des Églises et de l’État'],
+[1914,8,1,'Mobilisation générale : Première Guerre mondiale'],
+[1916,2,21,'Bataille de Verdun (février–décembre 1916)'],
+[1918,11,11,'Armistice de la Première Guerre mondiale'],
+[1918,0,0,'Grippe espagnole (1918–1919)'],
+[1929,10,24,'Krach de Wall Street ; crise économique'],
+[1936,6,0,'Front populaire : premiers congés payés'],
+[1939,9,3,'Déclaration de guerre : Seconde Guerre mondiale'],
+[1940,6,22,'Armistice ; occupation allemande'],
+[1942,7,16,'Rafle du Vélodrome d’Hiver'],
+[1944,6,6,'Débarquement en Normandie'],
+[1944,8,25,'Libération de Paris'],
+[1945,4,29,'Les femmes votent pour la première fois'],
+[1945,5,8,'Fin de la guerre en Europe'],
+[1945,10,4,'Création de la Sécurité sociale'],
+[1954,11,1,'Début de la guerre d’Algérie'],
+[1958,10,4,'Ve République'],
+[1960,1,1,'Nouveau franc'],
+[1962,7,5,'Indépendance de l’Algérie'],
+[1968,5,0,'Mai 68'],
+[1969,7,21,'Premiers pas sur la Lune'],
+[1974,7,5,'Majorité à 18 ans'],
+[1981,10,9,'Abolition de la peine de mort'],
+[1989,11,9,'Chute du mur de Berlin'],
+[2002,1,1,'Passage à l’euro'],
+[2020,3,17,'Pandémie de Covid-19 : premier confinement']];
+const MN={JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12};
+const MFR=['','janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+function ymd(d){if(!d)return null;const m=d.replace(/@#D[^@]*@/g,'').match(/(?:(\d{1,2})\s+)?(?:(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\s+)?(\d{3,4})\b/);return m?{y:+m[3],m:m[2]?MN[m[2]]:0,d:m[1]&&m[2]?+m[1]:0,ap:approx(d)}:null}
+function ageAt(b,e){if(!b||!e)return null;let a=e.y-b.y;if(b.m&&e.m&&(e.m<b.m||(e.m===b.m&&b.d&&e.d&&e.d<b.d)))a--;if(a<0)return null;
+ const sure=b.m&&e.m&&!b.ap&&!e.ap;return(sure?'':'~')+(a===0?'moins d’un an':a+' an'+(a>1?'s':''))}
+let SHOWH=LS.get('hist',true);
+function lifeEvents(id){
+ const p=I(id),out=[],add=(dt,label,detail,kind,link)=>{const v=ymd(dt);if(v)out.push({...v,date:dt,label,detail,kind,link})};
+ const pl=e=>e&&e.place?e.place.short+(e.place.dep?' ('+e.place.dep+')':''):'';
+ const gw=(s,m,f)=>s==='F'?f:m;
+ if(p.birt)add(p.birt.date,'Naissance',pl(p.birt),'self');
+ if(p.bapm)add(p.bapm.date,'Baptême',pl(p.bapm),'self');
+ const pr=parents(p);
+ for(const[q,l]of[[pr.f,'Décès du père'],[pr.m,'Décès de la mère']])if(q&&I(q)&&I(q).deat)add(I(q).deat.date,l,name(I(q)),'fam',q);
+ for(const u of unions(p)){const sp=u.sp&&I(u.sp);
+  if(u.f.marr)add(u.f.marr.date,'Mariage',(sp?'avec '+name(sp):'')+(pl(u.f.marr)?' · '+pl(u.f.marr):''),'self',u.sp);
+  if(sp&&sp.deat)add(sp.deat.date,gw(sp.sex,'Décès de l’époux','Décès de l’épouse'),name(sp),'fam',u.sp);
+  for(const c of u.f.ch){const k=I(c);if(!k)continue;
+   if(k.birt||k.bapm)add((k.birt||k.bapm).date,gw(k.sex,'Naissance d’un fils','Naissance d’une fille'),name(k),'kid',c);
+   if(k.deat)add(k.deat.date,gw(k.sex,'Décès d’un fils','Décès d’une fille'),name(k),'fam',c);
+   if(k.fams)for(const fid of k.fams){const f=D.F[fid];if(f.marr){const s2=I(f.h===c?f.w:f.h);add(f.marr.date,gw(k.sex,'Mariage d’un fils','Mariage d’une fille'),name(k)+(s2?' avec '+name(s2):''),'kid',c)}}}}
+ if(p.deat)add(p.deat.date,'Décès',pl(p.deat),'self');
+ if(p.buri)add(p.buri.date,'Inhumation',pl(p.buri),'self');
+ const b=ymd(p.birt&&p.birt.date)||ymd(p.bapm&&p.bapm.date),dd=ymd(p.deat&&p.deat.date)||ymd(p.buri&&p.buri.date);
+ const own=out.map(e=>e.y),now=new Date().getFullYear();
+ let eb=b?b.y:null;if(eb==null){const c=out.filter(e=>e.kind==='kid'&&/^Naissance/.test(e.label)).map(e=>e.y-27),m=out.filter(e=>e.label==='Mariage').map(e=>e.y-24);const all=[...c,...m];if(all.length)eb=Math.min(...all)}
+ const selfY=out.filter(e=>e.kind==='self').map(e=>e.y);
+ const start=eb!=null?eb:(own.length?Math.min(...own):null);let end,est=false;
+ if(dd)end=dd.y;else if(b&&now-b.y<=105&&!p.deat)end=now;else if(start!=null){end=Math.max(start+70,...selfY);est=true}
+ const res=out.filter(e=>end==null||e.kind==='self'||e.y<=end+(dd?1:0));
+ if(SHOWH&&start!=null)for(const[y,m,d,l]of HIST)if(y>=start&&y<=end&&!(b&&y===b.y&&m&&b.m&&m<b.m))res.push({y,m,d,label:l,kind:'hist'});
+ res.sort((a,c)=>a.y-c.y||(a.m||13)-(c.m||13)||(a.d||32)-(c.d||32)||(a.kind==='hist')-(c.kind==='hist'));
+ return{list:res,b,est,end,start}}
+function viewLife(id){
+ visit(id);setNav('');const p=I(id),L=lifeEvents(id);
+ const fd=e=>e.kind==='hist'?(e.d?(e.d===1?'1er':e.d)+' ':'')+(e.m?MFR[e.m]+' ':'')+e.y:fdate(e.date);
+ app.innerHTML=`<div class="card fade" style="max-width:820px;margin:0 auto">
+ <div class="meta">Chronologie</div><h1>${esc(name(p))}</h1><div class="meta">${esc(years(p))}${relText(id)?' · '+esc(relText(id)):''}</div>
+ <div class="acts"><a class="btn" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#arbre-${esc(id)}">Éventail</a><button class="btn ${SHOWH?'p':''}" data-hist aria-pressed="${SHOWH}">${SHOWH?'✓ ':''}Contexte historique</button></div>
+ ${L.est&&SHOWH?`<p class="meta" style="font-size:13px">${L.b?'Date de décès inconnue':'Dates de naissance et de décès inconnues'} : contexte affiché jusqu’en ${L.end} environ (estimation).</p>`:''}
+ ${!L.list.length?'<p class="muted">Aucune date connue pour cette personne.</p>':`<ol class="tl2">${L.list.map(e=>{const a=e.kind!=='self'||e.label!=='Naissance'?ageAt(L.b,e):null;
+  const lbl=e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail||'');
+  return`<li class="k-${e.kind}"><span class="ty">${e.y}</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${esc(e.label)}</div>${e.kind!=='hist'&&e.detail?`<div class="td">${lbl}</div>`:''}<div class="tm">${esc(fd(e))}${a&&e.label!=='Naissance'?` · ${e.kind==='hist'?'avait ':''}${esc(a)}`:''}</div></div></li>`}).join('')}</ol>`}
+ <p class="meta" style="font-size:12px;margin-top:14px">Événements familiaux tirés de votre arbre ; repères historiques nationaux sélectionnés pour la France.</p></div>`;
+ document.title='Chronologie · '+name(p);
+}
+app.addEventListener('click',e=>{if(e.target.closest('[data-hist]')){SHOWH=!SHOWH;LS.set('hist',SHOWH);route()}});
 
 /* ---------- vue : manques ---------- */
 function viewMissing(){
