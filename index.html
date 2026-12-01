@@ -165,6 +165,7 @@ details>summary{cursor:pointer}
 .vbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;padding:8px;position:relative}
 .vimg{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}.vimg.blur{filter:blur(6px);width:min(80vw,480px)}
 .vload{position:absolute;bottom:14px;font-size:14px;color:#bbb}
+.wel{background:var(--acc2);border-color:transparent;margin-bottom:14px}.wel p{margin:8px 0}.shbox{margin:12px 0}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -401,7 +402,7 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 const ICON={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',arbre:'<path d="M12 21v-8"/><path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 4v9M7 6l5 7 5-7"/>',desc:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/>',noms:'<path d="M4 6h16M4 12h10M4 18h13"/>',lieux:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',manques:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
 function navHTML(cur){const f=FOCUS||ROOT;const items=[['accueil','Accueil','accueil'],['arbre-'+f,'Éventail','arbre'],['desc-'+f,'Descendance','desc'],['noms','Noms','noms'],['lieux','Lieux','lieux'],['manques','Manques','manques']];
  return items.map(([h,l,k])=>`<a href="#${esc(h)}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`).join('')}
-function refBar(){const b=$('#refbar');if(!D||ROOT===OWNER||!I(OWNER)){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span>Lignées vues depuis <b>${esc(name(I(ROOT)))}</b></span><button class="btn" data-root="${esc(OWNER)}">Revenir à ${esc(name(I(OWNER)))}</button>`}
+function refBar(){const b=$('#refbar');if(!D||ROOT===OWNER||!I(OWNER)||!EDITOR()){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span>Lignées vues depuis <b>${esc(name(I(ROOT)))}</b></span><button class="btn" data-root="${esc(OWNER)}">Revenir à ${esc(name(I(OWNER)))}</button>`}
 function setNav(k){refBar();const h=D?navHTML(k):'';$('#ntop').innerHTML=h.replace(/<svg.*?<\/svg>/g,'');$('#nbot').innerHTML=h}
 let lastView='',lastPlace=null;
 function route(){
@@ -452,7 +453,7 @@ function personHTML(id){
    <a class="btn" href="#arbre-${esc(id)}">Éventail</a>
    <a class="btn" href="#desc-${esc(id)}">Descendance${descCount(id)?' ('+descCount(id)+')':''}</a>
    <button class="btn" data-fav="${esc(id)}" aria-pressed="${fav}"><span class="star">${fav?'★':'☆'}</span>${fav?'Favori':'Épingler'}</button>
-   ${ROOT!==id?`<button class="btn" data-root="${esc(id)}">Définir comme référence</button>`:''}
+   ${ROOT!==id?`<button class="btn" data-root="${esc(id)}">${EDITOR()?'Définir comme référence':'C’est moi'}</button>`:''}
   </div>
   <h2>Événements</h2>
   ${evRow('Naissance',p.birt)}${evRow('Baptême',p.bapm)}${un.map(u=>u.f.marr?evRow('Mariage',u.f.marr,u.sp?`<small>avec ${esc(name(I(u.sp)))}</small>`:''):'').join('')}${evRow('Décès',p.deat)}${evRow('Inhumation',p.buri)}
@@ -477,7 +478,7 @@ function viewPerson(id){
 document.getElementById('refbar').addEventListener('click',e=>{const r=e.target.closest('[data-root]');if(r){setRoot(r.dataset.root);toast('Référence : '+name(I(r.dataset.root)));route()}});
 app.addEventListener('click',e=>{
  const f=e.target.closest('[data-fav]');if(f){const id=f.dataset.fav;let v=favs();v=v.includes(id)?v.filter(x=>x!==id):[id,...v];LS.set('favs:'+D.base,v);toast(v.includes(id)?'Épinglé dans les favoris':'Retiré des favoris');route();return}
- const r=e.target.closest('[data-root]');if(r){setRoot(r.dataset.root);toast('Référence : '+name(I(r.dataset.root))+' — les côtés paternel/maternel sont maintenant les siens');route();return}
+ const r=e.target.closest('[data-root]');if(r){setRoot(r.dataset.root);if(!EDITOR()){LS.set('welcome:'+GH.owner+'/'+GH.repo,false);WELCOME=false;toast('Les liens de parenté sont maintenant calculés depuis vous')}else toast('Référence : '+name(I(r.dataset.root))+' — les côtés paternel/maternel sont maintenant les siens');route();return}
 });
 
 /* ---------- vue : éventail ---------- */
@@ -670,7 +671,10 @@ function searchPlaces(q){const t=norm(q);if(t.length<2)return[];return PLACES.fi
 /* ---------- GitHub : chiffrement, publication, versions ---------- */
 const GH={owner:null,repo:null,path:'arbre.ged.enc'};
 {const m=location.hostname.match(/^([^.]+)\.github\.io$/i);if(m){GH.owner=m[1];GH.repo=location.pathname.split('/').filter(Boolean)[0]||m[1]+'.github.io'}}
-const REMOTE=!!GH.owner;let REMOTE_DATE=null;
+const REMOTE=!!GH.owner;let REMOTE_DATE=null,WELCOME=false;
+const EDITOR=()=>!REMOTE||!!LS.get(ghKey('tok'),'');
+if(REMOTE&&/^#cle=/.test(location.hash)){try{LS.set('pw:'+GH.owner+'/'+GH.repo,decodeURIComponent(location.hash.slice(5)));LS.set('welcome:'+GH.owner+'/'+GH.repo,true)}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#accueil')}
+WELCOME=REMOTE&&LS.get('welcome:'+GH.owner+'/'+GH.repo,false);
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const pipeBytes=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(t)).arrayBuffer());
@@ -907,8 +911,8 @@ function mediaSection(id){
  const gw=web.map(u=>`<a class="mt" href="${esc(u.replace(/^http:/,'https:'))}" target="_blank" rel="noopener"><img src="${esc(u.replace(/^http:/,'https:'))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('a').remove()"><span class="mc2">Photo Geneanet</span></a>`).join('');
  return`<h2>Photos et documents${m.length?' ('+m.length+')':''}</h2>
  ${thumbs||gw?`<div class="mgrid">${thumbs}${REMOTE?gw:''}</div>`:''}
- ${REMOTE?`<div class="acts"><label class="btn"><input type="file" id="mf" data-pid="${esc(id)}" accept="image/*,application/pdf" multiple hidden>＋ Ajouter photos ou documents</label></div><div id="upl"></div>`
-  :`<p class="meta" style="font-size:14px">Vous êtes sur la version de consultation. Pour ajouter photos et documents, ouvrez votre site :</p><div class="acts"><a class="btn p" href="https://mnichowdeltaone.github.io/arbre-genealogique/#p-${esc(id)}" target="_blank" rel="noopener">Ouvrir cette fiche sur mon site</a></div>`}`}
+ ${REMOTE&&EDITOR()?`<div class="acts"><label class="btn"><input type="file" id="mf" data-pid="${esc(id)}" accept="image/*,application/pdf" multiple hidden>＋ Ajouter photos ou documents</label></div><div id="upl"></div>`
+  :REMOTE?'':`<p class="meta" style="font-size:14px">Vous êtes sur la version de consultation. Pour ajouter photos et documents, ouvrez votre site :</p><div class="acts"><a class="btn p" href="https://mnichowdeltaone.github.io/arbre-genealogique/#p-${esc(id)}" target="_blank" rel="noopener">Ouvrir cette fiche sur mon site</a></div>`}`}
 function renderPending(){const box=$('#upl');if(!box||!PENDING)return;
  box.innerHTML=`<div class="card upc"><h2 style="margin-top:0">${PENDING.files.length} fichier${PENDING.files.length>1?'s':''} à envoyer</h2>${PENDING.files.map((f,i)=>`<div class="upr">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span class="mdoc">PDF</span>`}<div class="upf">
   <input class="filter" data-uk="title" data-ui="${i}" value="${esc(f.title)}" aria-label="Titre">
@@ -951,7 +955,7 @@ async function openViewer(mid){const it=MEDIA.items.find(x=>x.id===mid);if(!it)r
  ov.innerHTML=`<div class="vbar"><div><b>${esc(it.title)}</b><div class="meta" style="color:#bbb">${esc([it.type,it.date,pid&&I(pid)?name(I(pid)):''].filter(Boolean).join(' · '))}</div></div><button class="btn" data-vclose aria-label="Fermer">✕</button></div>
  <div class="vbody">${it.thumb?`<img src="${esc(it.thumb)}" alt="" class="vimg blur">`:'<div class="mdoc big">PDF</div>'}<div class="vload">Déchiffrement…</div></div>
  <div class="vfoot">${list.length>1?`<button class="btn" data-vnav="${i-1}" ${i===0?'disabled':''}>‹</button><span>${i+1} / ${list.length}</span><button class="btn" data-vnav="${i+1}" ${i===list.length-1?'disabled':''}>›</button>`:''}
- <a class="btn" id="vdl">Télécharger</a>${it.thumb&&!it.main?`<button class="btn" data-vmain>Photo principale</button>`:''}<button class="btn" data-vdel>Supprimer</button></div>`;
+ <a class="btn" id="vdl">Télécharger</a>${EDITOR()?`${it.thumb&&!it.main?`<button class="btn" data-vmain>Photo principale</button>`:''}<button class="btn" data-vdel>Supprimer</button>`:''}</div>`;
  ov.hidden=false;document.body.style.overflow='hidden';
  try{const r=await fetch(`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/main/media/${it.id}.enc`);if(!r.ok)throw new Error('Fichier introuvable sur GitHub (patientez une minute après un envoi).');
   const bytes=await decBin(await r.arrayBuffer(),LS.get(ghKey('pw'),''));if(VIEW.it!==it)return;
@@ -991,7 +995,9 @@ function viewHome(){
  setNav('accueil');const r=I(ROOT),fv=favs(),rec=LS.get('recent:'+D.base,[]).filter(I).slice(0,8);
  const gens=Math.max(...[...ANC.values()].map(v=>v.d)),years=Object.values(D.I).map(p=>p.by).filter(Boolean);
  app.innerHTML=`<div class="fade">
-  <div class="mini"><div><div class="serif">Arbre ${esc(D.base||'')}</div><div class="meta">Recherchez une personne avec la barre en haut.</div></div><div class="acts" style="margin:0">${REMOTE?`<a class="btn p" href="#publier">Publier une version</a><a class="btn" href="#nouveautes">Quoi de neuf ?</a><a class="btn" href="#medias">Photos et documents${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a>`:'<button class="btn" id="chg">Changer de fichier</button>'}</div></div>${REMOTE&&REMOTE_DATE?`<p class="meta" style="margin:-4px 0 0;font-size:14px">Version publiée le ${esc(new Date(REMOTE_DATE).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))} sur GitHub (${esc(GH.owner)}/${esc(GH.repo)})</p>`:''}
+  <div class="mini"><div><div class="serif">${I(OWNER)&&I(OWNER).sur?'Arbre de la famille '+esc(I(OWNER).sur):'Arbre '+esc(D.base||'')}</div><div class="meta">Recherchez une personne avec la barre en haut.</div></div><div class="acts" style="margin:0">${REMOTE?`${EDITOR()?`<button class="btn p" id="share">Partager avec la famille</button><a class="btn" href="#publier">Publier une version</a>`:''}<a class="btn" href="#nouveautes">Quoi de neuf ?</a><a class="btn" href="#medias">Photos et documents${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a>`:'<button class="btn" id="chg">Changer de fichier</button>'}</div></div>${REMOTE&&REMOTE_DATE?`<p class="meta" style="margin:-4px 0 0;font-size:14px">Version publiée le ${esc(new Date(REMOTE_DATE).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))} sur GitHub (${esc(GH.owner)}/${esc(GH.repo)})</p>`:''}
+  ${WELCOME&&!EDITOR()?`<div class="card wel"><div class="serif" style="font-size:22px;font-weight:700">Bienvenue dans l’arbre de la famille</div><p>Pour voir vos propres liens de parenté (grands-parents, cousins…), cherchez votre nom dans la barre en haut, ouvrez votre fiche et touchez <b>« C’est moi »</b>. Si vous n’êtes pas dans l’arbre, cherchez votre parent le plus proche.</p><div class="acts"><button class="btn p" id="welq">Me chercher</button><a class="btn" href="#arbre-${esc(ROOT)}">Explorer l’arbre</a></div></div>`:''}
+  <div class="shbox" id="shbox" hidden></div>
   <div class="stats"><div class="stat"><b>${Object.keys(D.I).length}</b><span>individus</span></div><div class="stat"><b>${Object.keys(D.F).length}</b><span>familles</span></div><div class="stat"><b>${surnames().length}</b><span>patronymes</span></div><div class="stat"><b>${gens}</b><span>générations d’ascendants</span></div><div class="stat"><b>${years.length?Math.min(...years):'–'}</b><span>naissance la plus ancienne</span></div></div>
   <div class="home">
    <div class="card"><h2 style="margin-top:0">Personne de référence</h2>${pm(ROOT)}<p class="meta" style="font-size:14px">Les liens de parenté, les numéros Sosa et la liste des manques sont calculés depuis cette personne. Pour la changer, ouvrez une fiche puis « Définir comme référence ».</p>
@@ -999,9 +1005,15 @@ function viewHome(){
    <div class="card"><h2 style="margin-top:0">Favoris</h2>${fv.length?`<div class="pl">${fv.map(x=>pm(x)).join('')}</div>`:'<p class="meta" style="font-size:14px">Épinglez les ancêtres sur lesquels vous travaillez avec le bouton ☆ de leur fiche : ils seront ici.</p>'}</div>
    <div class="card"><h2 style="margin-top:0">Consultés récemment</h2>${rec.length?`<div class="pl">${rec.map(x=>pm(x)).join('')}</div>`:'<p class="meta" style="font-size:14px">Rien pour l’instant.</p>'}</div>
   </div>
-  <p class="meta" style="font-size:13px;margin-top:22px">${REMOTE?'L’arbre est stocké chiffré sur GitHub ; le mot de passe et le jeton restent sur cet appareil. <button class="btn" id="forget" style="min-height:32px;font-size:13px">Oublier mot de passe et jeton</button>':'Votre fichier reste sur cet appareil : il n’est envoyé nulle part.'} Sur Android, menu ⋮ de Chrome › « Ajouter à l’écran d’accueil » pour l’ouvrir comme une application.</p>
+  <p class="meta" style="font-size:13px;margin-top:22px">${REMOTE?(EDITOR()?'L’arbre est stocké chiffré sur GitHub ; le mot de passe et le jeton restent sur cet appareil. <button class="btn" id="forget" style="min-height:32px;font-size:13px">Oublier mot de passe et jeton</button>':'Arbre partagé en consultation. Sur Android : menu ⋮ de Chrome › « Ajouter à l’écran d’accueil ». <a class="plk" href="#publier" style="opacity:.6">Administration</a>'):'Votre fichier reste sur cet appareil : il n’est envoyé nulle part.'} Sur Android, menu ⋮ de Chrome › « Ajouter à l’écran d’accueil » pour l’ouvrir comme une application.</p>
  </div>`;
  if($('#chg'))$('#chg').onclick=()=>$('#file').click();document.title='Arbre GEDCOM';
+ if($('#welq'))$('#welq').onclick=()=>{$('#q').focus();window.scrollTo(0,0)};
+ if($('#share'))$('#share').onclick=async()=>{const pw=LS.get(ghKey('pw'),'');if(!pw){toast('Mot de passe absent sur cet appareil');return}
+  const url=`https://${GH.owner.toLowerCase()}.github.io/${GH.repo}/#cle=${encodeURIComponent(pw)}`;const txt='Voici notre arbre généalogique familial : il suffit d’ouvrir ce lien (rien à installer, aucun mot de passe à taper).';
+  const box=$('#shbox');box.hidden=false;box.innerHTML=`<div class="card"><h2 style="margin-top:0">Lien à envoyer à la famille</h2><input class="filter" readonly value="${esc(url)}" id="shurl"><div class="acts"><button class="btn p" id="shcopy">Copier le lien</button>${navigator.share?'<button class="btn" id="shsend">Envoyer… (SMS, WhatsApp, e-mail)</button>':''}</div><p class="meta" style="font-size:13px">Ce lien contient la clé de l’arbre : toute personne qui le reçoit peut consulter l’arbre. Ne le publiez pas sur un réseau social. Les membres de la famille ne peuvent rien modifier.</p></div>`;
+  $('#shcopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lien copié')}catch(e){$('#shurl').select();toast('Sélectionnez puis copiez le lien')}};
+  if($('#shsend'))$('#shsend').onclick=async()=>{try{await navigator.share({title:'Arbre généalogique',text:txt,url})}catch(e){}}};
  if($('#forget'))$('#forget').onclick=()=>{try{localStorage.removeItem('gedv:'+ghKey('pw'));localStorage.removeItem('gedv:'+ghKey('tok'))}catch(e){}DB.del();toast('Mot de passe et jeton oubliés sur cet appareil')};
 }
 function viewLoad(msg){
