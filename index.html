@@ -190,6 +190,11 @@ details>summary{cursor:pointer}
 .ephy{font-family:"Source Serif 4",Georgia,serif;font-weight:700;font-size:26px;color:var(--acc);text-align:right;line-height:1}.ephy small{font-size:12px;font-family:Inter,sans-serif;font-weight:500}
 .rg{font-style:normal;font-size:10.5px;font-weight:600;color:var(--acc);background:var(--acc2);border-radius:6px;padding:1px 6px;margin-right:2px}
 .ev .chips{gap:4px}.ev .chip{min-height:30px;display:inline-flex;align-items:center}
+.hc{position:relative}.hc.line{border:2px solid #d9a21b;box-shadow:0 0 0 3px rgba(217,162,27,.18);background:light-dark(#fff8e6,#2e2714)}
+.hmark{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;white-space:nowrap;background:#d9a21b;color:#fff;border-radius:8px;padding:1px 6px}
+.hso{font-size:10px;color:var(--acc);font-weight:600}.hc.me .hso{color:#fff}
+.hvia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:light-dark(#fff8e6,#2e2714);border:1px solid #ecd28c;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
+.hdot{width:12px;height:12px;border-radius:50%;background:#d9a21b;flex:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -1042,13 +1047,16 @@ app.addEventListener('click',e=>{const s=e.target.closest('[data-pkset]');if(s){
  if(e.target.closest('[data-swap]')){go(`lien-${LB}-${LA}`)}});
 /* ---------- 6. sablier ---------- */
 function viewHourglass(id){visit(id);setNav('');const p=I(id),pr=parents(p);
- const card=(x,cls='')=>{if(!x||!I(x))return`<div class="hc unk ${cls}">?</div>`;const q=I(x),ph=portrait(x);return`<a class="hc ${q.sex} ${cls}" href="#sablier-${esc(x)}">${ph?`<img src="${esc(ph.thumb)}" alt="">`:''}<span class="hn">${esc(first(q))}<br><b>${esc(q.sur)}</b></span><span class="hy">${esc(years(q))}</span></a>`};
+ const rr=relation(id),LINE=new Set(rr?rr.path:[]),me=first(I(ROOT));
+ const card=(x,cls='')=>{if(!x||!I(x))return`<div class="hc unk ${cls}">?</div>`;const q=I(x),ph=portrait(x),onl=LINE.has(x)&&x!==id,so=ANC.get(x);
+  return`<a class="hc ${q.sex} ${cls}${onl?' line':''}" href="#sablier-${esc(x)}"${onl?` title="Sur la lignée qui mène à ${esc(me)}"`:''}>${onl?`<span class="hmark">${x===ROOT?'Référence':'vers '+esc(me)}</span>`:''}${ph?`<img src="${esc(ph.thumb)}" alt="">`:''}<span class="hn">${esc(first(q))}<br><b>${esc(q.sur)}</b></span><span class="hy">${esc(years(q))}</span>${so&&x!==ROOT?`<span class="hso">Sosa ${so.sosa}</span>`:''}</a>`};
+ let via='';if(rr&&id!==ROOT){const i=rr.path.indexOf(id),nx=rr.path[i-1];if(nx&&I(nx)){const down=rr.dP===0;via=`<div class="hvia"><span class="hdot"></span>${down?`La lignée vers <b>${esc(name(I(ROOT)))}</b> passe par <a class="plk" href="#sablier-${esc(nx)}">${esc(name(I(nx)))}</a>`:`Lien avec <b>${esc(name(I(ROOT)))}</b> : ${esc(rr.label.toLowerCase())} — la lignée passe par <a class="plk" href="#sablier-${esc(nx)}">${esc(name(I(nx)))}</a>`}</div>`}}
  const gp=pr.f?parents(I(pr.f)):{},gm=pr.m?parents(I(pr.m)):{};
  const kids=unions(p).map(u=>({u,ch:u.f.ch.filter(I)}));
  const row=(label,html)=>html?`<div class="hrow"><div class="hl">${label}</div><div class="hcs">${html}</div></div>`:'';
  const gk=kids.flatMap(k=>k.ch).map(c=>({c,gc:children(I(c)).filter(I)})).filter(x=>x.gc.length);
  app.innerHTML=`<div class="mini fade"><div><div class="serif">Sablier de ${esc(name(p))}</div><div class="meta">Ancêtres au-dessus, descendants en dessous · touchez une personne pour recentrer</div></div><div class="acts" style="margin:0"><a class="btn p" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#lien-${esc(ROOT)}-${esc(id)}">Lien avec ${esc(first(I(ROOT)))}</a></div></div>
- <div class="hg card fade">
+ ${via}<div class="hg card fade">
  ${row('Grands-parents',`<div class="hgrp">${card(gp.f)}${card(gp.m)}</div><div class="hgrp">${card(gm.f)}${card(gm.m)}</div>`)}
  ${row('Parents',`<div class="hgrp">${card(pr.f)}${card(pr.m)}</div>`)}
  <div class="hrow hme"><div class="hl">&nbsp;</div><div class="hcs"><div class="hgrp">${card(id,'me')}${kids.map(k=>k.u.sp?card(k.u.sp,'sp'):'').join('')}</div></div></div>
