@@ -908,7 +908,7 @@ function mediaSection(id){
  return`<h2>Photos et documents${m.length?' ('+m.length+')':''}</h2>
  ${thumbs||gw?`<div class="mgrid">${thumbs}${REMOTE?gw:''}</div>`:''}
  ${REMOTE?`<div class="acts"><label class="btn"><input type="file" id="mf" data-pid="${esc(id)}" accept="image/*,application/pdf" multiple hidden>＋ Ajouter photos ou documents</label></div><div id="upl"></div>`
-  :`<p class="meta" style="font-size:14px">L’ajout de photos et de documents se fait depuis votre site GitHub (mnichowdeltaone.github.io/arbre-genealogique).</p>`}`}
+  :`<p class="meta" style="font-size:14px">Vous êtes sur la version de consultation. Pour ajouter photos et documents, ouvrez votre site :</p><div class="acts"><a class="btn p" href="https://mnichowdeltaone.github.io/arbre-genealogique/#p-${esc(id)}" target="_blank" rel="noopener">Ouvrir cette fiche sur mon site</a></div>`}`}
 function renderPending(){const box=$('#upl');if(!box||!PENDING)return;
  box.innerHTML=`<div class="card upc"><h2 style="margin-top:0">${PENDING.files.length} fichier${PENDING.files.length>1?'s':''} à envoyer</h2>${PENDING.files.map((f,i)=>`<div class="upr">${f.prev?`<img src="${esc(f.prev)}" alt="">`:`<span class="mdoc">PDF</span>`}<div class="upf">
   <input class="filter" data-uk="title" data-ui="${i}" value="${esc(f.title)}" aria-label="Titre">
