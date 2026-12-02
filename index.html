@@ -195,6 +195,13 @@ details>summary{cursor:pointer}
 .hso{font-size:10px;color:var(--acc);font-weight:600}.hc.me .hso{color:#fff}
 .hvia{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:light-dark(#fff8e6,#2e2714);border:1px solid #ecd28c;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px}
 .hdot{width:12px;height:12px;border-radius:50%;background:#d9a21b;flex:none}
+.xl{color:var(--acc);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
+.rsec{font-size:12px;font-weight:600;color:var(--mut);padding:8px 14px 4px;background:var(--card);border-top:1px solid var(--line)}.rsn{color:var(--ink)!important;opacity:.8}.rall .rn{color:var(--acc);font-size:14px}
+.tdbox{background:light-dark(#fff8e6,#2e2714);border:1px solid #ecd28c;border-radius:12px;padding:10px 12px;margin:14px 0 4px;font-size:14px;display:grid;gap:6px}
+.row.todo{grid-template-columns:28px minmax(0,1fr);cursor:pointer;align-items:start}.row.todo input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}.row.todo.done{opacity:.55}.row.todo.done .tdt{text-decoration:line-through}.tdt{font-size:14px}
+.lvl{font-size:11px;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap}.lvl.err{background:#fde2e2;color:#a3262b}.lvl.warn{background:#fff1cc;color:#8a5a00}.lvl.info{background:var(--card);color:var(--mut);border:1px solid var(--line)}
+.rtabs{margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -417,7 +424,8 @@ function showRes(){
  const q=$('#q').value,box=$('#res');
  if(!D||!q.trim()){box.classList.remove('on');return}
  RES=search(q);SEL=0;const PR=searchPlaces(q);
- box.innerHTML=PR.map(P=>`<a href="#lieu-${P.i}" class="plr"><div><div class="rn">${esc(P.name)}</div><div class="rd">Lieu · ${esc(P.dep?(DEPS[P.dep]?DEPS[P.dep][0]:P.dep):P.country)} · ${esc(span(P.min,P.max))}</div></div><div class="rr">${P.pids.size} pers.</div></a>`).join('')+(RES.length?RES.map((id,i)=>{const p=I(id),pl=p.birt&&p.birt.place;return`<a href="#p-${esc(id)}" data-i="${i}" class="${i===0?'sel':''}" role="option"><div><div class="rn">${esc(name(p))}</div><div class="rd">${esc(years(p))}${pl?' · '+esc(pl.short):''}</div></div><div class="rr">${esc(relText(id))}</div></a>`}).join(''):(PR.length?'':`<div class="empty">Aucun résultat. Essayez une autre orthographe ou une année.</div>`));
+ const NR=q.trim().length>=3?noteSearch(q):[];
+ box.innerHTML=PR.map(P=>`<a href="#lieu-${P.i}" class="plr"><div><div class="rn">${esc(P.name)}</div><div class="rd">Lieu · ${esc(P.dep?(DEPS[P.dep]?DEPS[P.dep][0]:P.dep):P.country)} · ${esc(span(P.min,P.max))}</div></div><div class="rr">${P.pids.size} pers.</div></a>`).join('')+(RES.length?RES.map((id,i)=>{const p=I(id),pl=p.birt&&p.birt.place;return`<a href="#p-${esc(id)}" data-i="${i}" class="${i===0?'sel':''}" role="option"><div><div class="rn">${esc(name(p))}</div><div class="rd">${esc(years(p))}${pl?' · '+esc(pl.short):''}</div></div><div class="rr">${esc(relText(id))}</div></a>`}).join(''):(PR.length||NR.length?'':`<div class="empty">Aucun résultat. Essayez une autre orthographe ou une année.</div>`))+(NR.length?`<div class="rsec">Dans les notes et sources</div>${NR.slice(0,4).map(r=>`<a href="#p-${esc(r.id)}" class="plr"><div><div class="rn">${esc(name(I(r.id)))}</div><div class="rd rsn">${snippet(r.hits[0],r.toks,40)}</div></div></a>`).join('')}<a href="#notes-${encodeURIComponent(q.trim())}" class="plr rall"><div class="rn">Voir les ${NR.length} fiche${NR.length>1?'s':''} citant « ${esc(q.trim())} » →</div></a>`:'');
  box.classList.add('on');
 }
 $('#q').addEventListener('input',showRes);
@@ -455,6 +463,9 @@ function route(){
  if(h==='noms')return viewNames();
  if(m=h.match(/^nom-(\d+)$/))return viewSurname(+m[1]);
  if(h==='manques')return viewMissing();
+ if(h==='averifier')return viewTodo();
+ if(h==='controles')return viewChecks();
+ if(m=h.match(/^notes-(.+)$/))return viewNoteSearch(m[1]);
  if(REMOTE&&h==='publier')return viewPublish();
  if(h==='medias')return viewMedias();
  if(REMOTE&&h==='nouveautes')return viewNews();
@@ -502,13 +513,14 @@ function personHTML(id){
   ${p.occu.length?`<div class="ev"><b>Profession</b><div>${p.occu.map(esc).join(', ')}</div></div>`:''}
   ${!p.birt&&!p.deat&&!p.bapm&&!p.occu.length?'<div class="muted">Aucun événement renseigné.</div>':''}
   ${addrsOf(id).length?`<div class="ev"><b>Adresses</b><div class="chips">${addrsOf(id).map(A=>`<a class="chip" href="#adresse-${A.i}">${esc(addrLabel(A))}</a>`).join('')}</div></div>`:''}
+  ${(()=>{const t=TODO.filter(x=>x.id===id);return t.length?`<div class="tdbox"><b>À vérifier (${t.length})</b>${t.slice(0,3).map(x=>`<div>${linkify(x.txt)}</div>`).join('')}${t.length>3?'<div><a class="plk" href="#averifier">Voir tout</a></div>':''}</div>`:''})()}
   ${mediaSection(id)}
   <h2>Parents</h2>
   <div class="pl">${pm(pr.f,'Père inconnu')}${pm(pr.m,'Mère inconnue')}</div>
   ${un.length?`<h2>Unions et enfants</h2>`+un.map(u=>`<div class="uni">${pm(u.sp,'Conjoint inconnu')}<div class="uh">${u.f.marr?'Mariage '+esc(fdate(u.f.marr.date)):'Union'}${u.f.div?' · divorce':''} · ${u.f.ch.length} enfant${u.f.ch.length>1?'s':''}</div>${u.f.ch.length?`<div class="kids">${u.f.ch.map(c=>pm(c)).join('')}</div>`:''}</div>`).join(''):''}
   ${sib.length?`<h2>Frères et sœurs (${sib.length})</h2><div class="pl">${sib.map(s=>pm(s)).join('')}</div>`:''}
-  ${p.notes.length?`<h2>Notes</h2>${p.notes.map(n=>`<div class="note">${esc(n)}</div>`).join('')}`:''}
-  ${p.srcs.length?`<details><summary><h2 style="display:inline-block">Sources (${p.srcs.length})</h2></summary>${p.srcs.map(s=>`<div class="note">${esc(s)}</div>`).join('')}</details>`:''}
+  ${p.notes.length?`<h2>Notes</h2>${p.notes.map(n=>`<div class="note">${linkify(n)}</div>`).join('')}`:''}
+  ${p.srcs.length?`<details><summary><h2 style="display:inline-block">Sources (${p.srcs.length})</h2></summary>${p.srcs.map(s=>`<div class="note">${linkify(s)}</div>`).join('')}</details>`:''}
  </div>`}
 function viewPerson(id){
  visit(id);setNav('');lastView='p';
@@ -1144,6 +1156,93 @@ function viewAddress(i){const A=ADDR[i];if(!A)return viewPlaces();setNav('lieux'
  <p class="meta" style="font-size:12px;margin-top:12px">Adresses repérées automatiquement dans les lieux-dits, professions, notes et sources de l’arbre.</p></div>`;
  document.title=addrLabel(A)+' · Adresses'}
 
+/* ---------- 3. sources cliquables ---------- */
+const LRE=/(https?:\/\/[^\s)\]>,;]+[^\s)\]>,;.])|\bark[:\s]+((?:bpt6k|bd6t|btv1b|cb)[0-9a-z]+)|\((Gallica)\)/gi;
+function linkify(t){t=String(t||'');let out='',last=0,m;LRE.lastIndex=0;
+ while(m=LRE.exec(t)){out+=esc(t.slice(last,m.index));
+  if(m[1])out+=`<a class="xl" href="${esc(m[1])}" target="_blank" rel="noopener">${esc(m[1].replace(/^https?:\/\/(www\.)?/,'').slice(0,48))}${m[1].length>60?'…':''}</a>`;
+  else if(m[2])out+=`<a class="xl" href="https://gallica.bnf.fr/ark:/12148/${esc(m[2])}" target="_blank" rel="noopener">ark ${esc(m[2])} ↗</a>`;
+  else{const pre=t.slice(0,m.index),seg=pre.slice(Math.max(pre.lastIndexOf(';'),pre.lastIndexOf('\n'),pre.lastIndexOf(' - '))+1).trim();const title=seg.split(',')[0].replace(/^[\s:«"]+|[\s»"]+$/g,'').trim();
+   out+=title.length>3?`(<a class="xl" href="https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=${encodeURIComponent('(gallica all "'+title+'")')}" target="_blank" rel="noopener" title="Rechercher « ${esc(title)} » sur Gallica">Gallica ↗</a>)`:esc(m[0])}
+  last=m.index+m[0].length}
+ return out+esc(t.slice(last))}
+/* ---------- 4. recherche dans les notes et sources ---------- */
+const fold=s=>{let o='';for(const c of String(s||''))o+=(c.normalize('NFD')[0]||c).toLowerCase();return o};
+let NIDX=[];
+function buildNoteIndex(){NIDX=Object.values(D.I).map(p=>{const parts=[...p.occu.map(t=>['Profession',t]),...p.notes.map(t=>['Note',t]),...p.srcs.map(t=>['Source',t])];return{id:p.id,parts:parts.map(([k,t])=>({k,t,f:fold(t)}))}}).filter(x=>x.parts.length)}
+function noteSearch(q){const toks=fold(q).split(/\s+/).filter(w=>w.length>1);if(!toks.length||fold(q).replace(/\s/g,'').length<3)return[];const out=[];
+ for(const x of NIDX){const all=x.parts.map(p=>p.f).join(' \u0000 ');if(!toks.every(t=>all.includes(t)))continue;
+  const phr=fold(q).trim().replace(/\s+/g,' '),ph=toks.length>1?x.parts.filter(p=>p.f.includes(phr)):[];
+  if(ph.length){out.push({id:x.id,hits:ph,toks:[phr],ph:1});continue}
+  const hits=x.parts.filter(p=>p.f.includes(toks[0]));out.push({id:x.id,hits:hits.length?hits:x.parts.slice(0,1),toks,ph:0})}
+ return out.sort((a,b)=>b.ph-a.ph||b.hits.length-a.hits.length)}
+function snippet(part,toks,w=90){const i=Math.max(0,part.f.indexOf(toks[0])),a=Math.max(0,i-w),b=Math.min(part.t.length,i+toks[0].length+w);
+ let s=part.t.slice(a,b),sf=part.f.slice(a,b),html='',last=0;const re=new RegExp(toks.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');let m;
+ while(m=re.exec(sf)){html+=esc(s.slice(last,m.index))+'<mark>'+esc(s.slice(m.index,m.index+m[0].length))+'</mark>';last=m.index+m[0].length;if(!m[0].length)break}
+ return(a?'…':'')+html+esc(s.slice(last))+(b<part.t.length?'…':'')}
+function viewNoteSearch(q){setNav('');const R=noteSearch(q);
+ app.innerHTML=`<div class="mini fade"><div><div class="serif">« ${esc(q)} » dans les notes et sources</div><div class="meta">${R.length} fiche${R.length>1?'s':''}</div></div></div>
+ <input class="filter" id="nsq" value="${esc(q)}" placeholder="Rechercher dans les notes, sources, professions…" aria-label="Rechercher dans les notes">
+ <div class="rows">${R.map(r=>`<a class="row" href="#p-${esc(r.id)}" style="grid-template-columns:minmax(0,1fr)"><div><div class="n">${esc(name(I(r.id)))} <span class="muted" style="font-weight:400">${esc(years(I(r.id)))}</span></div>${r.hits.slice(0,3).map(h=>`<div class="s"><b>${h.k}</b> : ${snippet(h,r.toks)}</div>`).join('')}</div></a>`).join('')||'<p class="muted">Aucun résultat.</p>'}</div>`;
+ $('#nsq').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())go('notes-'+encodeURIComponent(e.target.value.trim()))});document.title='Recherche dans les notes · Arbre'}
+/* ---------- 1. à vérifier ---------- */
+const VRE=/(à|a)\s+v[ée]rifier|à confirmer|a confirmer|hypoth[èe]se|non confirm[ée]|incertain|\?\?/i;
+let TODO=[];
+function buildTodo(){TODO=[];for(const p of Object.values(D.I)){const seen=new Set();
+ for(const[k,arr]of[['Note',p.notes],['Source',p.srcs],['Profession',p.occu]])for(const t of arr){const re=new RegExp(VRE.source,'gi');let m;
+  while(m=re.exec(t)){let a=t.lastIndexOf('.',m.index-1),a2=t.lastIndexOf('\n',m.index-1),a3=t.lastIndexOf(';',m.index-1);a=Math.max(a,a2,a3)+1;
+   let b=m.index+m[0].length;const st=t.slice(b).search(/[.\n](\s|$)/);b=st<0?t.length:b+st+1;if(b-a>320)b=a+320;
+   const txt=t.slice(a,b).trim();const key=p.id+'|'+txt.slice(0,80);if(seen.has(key))continue;seen.add(key);
+   TODO.push({id:p.id,k,txt,key:fold(key).replace(/[^a-z0-9|]/g,'').slice(0,90)})}}}}
+const doneSet=()=>new Set(LS.get('todo-done:'+D.base,[]));
+function viewTodo(){setNav('manques');const done=doneSet(),only=LS.get('todo-direct',false),hide=LS.get('todo-hide',false);
+ let L=TODO.filter(t=>(!only||ANC.has(t.id))&&(!hide||!done.has(t.key)));
+ L.sort((a,b)=>{const sa=ANC.get(a.id),sb=ANC.get(b.id);return(sa?sa.sosa:1e9)-(sb?sb.sosa:1e9)||name(I(a.id)).localeCompare(name(I(b.id)))});
+ const by=new Map();for(const t of L){if(!by.has(t.id))by.set(t.id,[]);by.get(t.id).push(t)}
+ app.innerHTML=`${researchTabs('todo')}<div class="mini fade"><div><div class="serif">À vérifier</div><div class="meta">${TODO.length} points relevés dans les notes et sources · ${TODO.filter(t=>done.has(t.key)).length} cochés comme faits</div></div></div>
+ <label class="ck"><input type="checkbox" id="tdo"${only?' checked':''}> Ancêtres directs seulement</label><label class="ck"><input type="checkbox" id="tdh"${hide?' checked':''}> Masquer les points cochés</label>
+ ${[...by].map(([id,ts])=>{const s=ANC.get(id);return`<h2><a class="plk" href="#p-${esc(id)}">${s?`<span class="sosa">Sosa ${s.sosa}</span>`:''}${esc(name(I(id)))}</a> <span class="muted" style="font-weight:400">${esc(years(I(id)))}</span></h2><div class="rows">${ts.map(t=>`<label class="row todo${done.has(t.key)?' done':''}"><input type="checkbox" data-td="${esc(t.key)}"${done.has(t.key)?' checked':''} aria-label="Fait"><div><div class="s"><b>${t.k}</b></div><div class="tdt">${linkify(t.txt).replace(new RegExp('('+VRE.source+')','gi'),'<mark>$1</mark>')}</div></div></label>`).join('')}</div>`}).join('')||'<p class="muted">Rien à afficher.</p>'}
+ <p class="meta" style="font-size:12px;margin-top:12px">Relevé automatique des mentions « À VÉRIFIER », « à confirmer », « hypothèse »… Les cases cochées sont mémorisées sur cet appareil ; corrigez ensuite la note dans Geneanet.</p>`;
+ $('#tdo').onchange=e=>{LS.set('todo-direct',e.target.checked);route()};$('#tdh').onchange=e=>{LS.set('todo-hide',e.target.checked);route()};document.title='À vérifier · Arbre'}
+app.addEventListener('change',e=>{const k=e.target.dataset.td;if(!k)return;const s=doneSet();e.target.checked?s.add(k):s.delete(k);LS.set('todo-done:'+D.base,[...s]);e.target.closest('.todo').classList.toggle('done',e.target.checked)});
+/* ---------- 2. contrôles de cohérence ---------- */
+const dnum=v=>v?v.y+(v.m?(v.m-1+(v.d?(v.d-1)/31:.5))/12:.5):null;
+const prec=v=>v&&v.m&&v.d&&!v.ap;
+function checks(){const out=[],add=(lvl,id,txt,cat)=>out.push({lvl,id,txt,cat});
+ const B=p=>ymd(p.birt&&p.birt.date)||ymd(p.bapm&&p.bapm.date),Dd=p=>ymd(p.deat&&p.deat.date)||ymd(p.buri&&p.buri.date);
+ const diff=(a,b)=>dnum(b)-dnum(a),tol=(a,b)=>prec(a)&&prec(b)?0:1;
+ for(const p of Object.values(D.I)){const b=B(p),d=Dd(p);
+  if(b&&d&&diff(b,d)<-tol(b,d))add('err',p.id,`Décès (${d.y}) avant la naissance (${b.y})`,'Dates');
+  if(b&&d&&diff(b,d)>105)add('warn',p.id,`Âge au décès de ${Math.floor(diff(b,d))} ans`,'Dates');
+  if(b&&!d&&!p.deat&&new Date().getFullYear()-b.y>110)add('info',p.id,`Né(e) en ${b.y}, sans décès renseigné`,'Dates');
+  if(p.sex==='U')add('info',p.id,'Sexe non renseigné','Fiche');
+  for(const u of unions(p)){const m=u.f.marr&&ymd(u.f.marr.date);
+   if(m&&b&&diff(b,m)<14-tol(b,m)&&diff(b,m)>=-tol(b,m))add('warn',p.id,`Mariage à ${Math.floor(diff(b,m))} ans (${m.y})`,'Mariage');
+   if(m&&b&&diff(b,m)<-tol(b,m))add('err',p.id,`Mariage (${m.y}) avant la naissance (${b.y})`,'Mariage');
+   if(m&&d&&diff(d,m)>tol(d,m))add('err',p.id,`Mariage (${m.y}) après le décès (${d.y})`,'Mariage');
+   const kids=u.f.ch.filter(I).map(c=>({c,v:B(I(c))})).filter(x=>x.v).sort((x,y)=>dnum(x.v)-dnum(y.v));
+   for(const{c,v}of kids){if(b){const a=diff(b,v);
+     if(a<-tol(b,v))add('err',p.id,`Enfant ${first(I(c))} né (${v.y}) avant ce parent (${b.y})`,'Filiation');
+     else if(p.sex==='F'&&(a<14||a>50))add(a<12||a>55?'err':'warn',p.id,`Mère à ${Math.floor(a)} ans à la naissance de ${first(I(c))} (${v.y})`,'Filiation');
+     else if(p.sex==='M'&&(a<15||a>75))add('warn',p.id,`Père à ${Math.floor(a)} ans à la naissance de ${first(I(c))} (${v.y})`,'Filiation')}
+    if(d){const a=diff(d,v);if(p.sex==='F'&&a>tol(d,v))add('err',p.id,`Enfant ${first(I(c))} né (${v.y}) après le décès de la mère (${d.y})`,'Filiation');
+     if(p.sex==='M'&&a>(prec(d)&&prec(v)?.8:1.5))add('warn',p.id,`Enfant ${first(I(c))} né (${v.y}) plus de 9 mois après le décès du père (${d.y})`,'Filiation')}}
+   if(p.sex!=='F')for(let i=1;i<kids.length;i++){const x=kids[i-1],y=kids[i];if(prec(x.v)&&prec(y.v)){const g=(dnum(y.v)-dnum(x.v))*365;if(g>2&&g<240)add('warn',p.id,`${first(I(x.c))} et ${first(I(y.c))} nés à ${Math.round(g)} jours d’écart`,'Filiation')}}}}
+ const dup=new Map();for(const p of Object.values(D.I)){const k=norm(name(p))+'|'+(p.by||'')+'|'+(parents(p).f||'')+(parents(p).m||'');if(p.by||p.famc.length){if(!dup.has(k))dup.set(k,[]);dup.get(k).push(p.id)}}
+ for(const ids of dup.values())if(ids.length>1)add('warn',ids[0],`Doublon possible : ${ids.length} fiches « ${name(I(ids[0]))} » ${I(ids[0]).by||''}`.trim(),'Doublons');
+ for(const P of PLACES)if(P.country==='Non localisé')for(const id of P.pids)add('info',id,`Lieu sans département : « ${P.name} »`,'Lieux');
+ return out}
+function viewChecks(){setNav('manques');const C=checks(),f=LS.get('chk-lvl','all');const L=C.filter(c=>f==='all'||c.lvl===f);
+ const cnt=k=>C.filter(c=>c.lvl===k).length,LV={err:['Incohérence','err'],warn:['À vérifier','warn'],info:['Information','info']};
+ const by=new Map();for(const c of L){if(!by.has(c.cat))by.set(c.cat,[]);by.get(c.cat).push(c)}
+ app.innerHTML=`${researchTabs('chk')}<div class="mini fade"><div><div class="serif">Contrôles de cohérence</div><div class="meta">${cnt('err')} incohérence${cnt('err')>1?'s':''} · ${cnt('warn')} point${cnt('warn')>1?'s':''} à vérifier · ${cnt('info')} information${cnt('info')>1?'s':''}</div></div></div>
+ <div class="seg2">${[['all','Tout'],['err','Incohérences'],['warn','À vérifier'],['info','Informations']].map(([k,l])=>`<button class="btn ${f===k?'on':''}" data-chk="${k}">${l}</button>`).join('')}</div>
+ ${[...by].map(([cat,cs])=>`<h2>${esc(cat)} (${cs.length})</h2><div class="rows">${cs.map(c=>`<a class="row" href="#p-${esc(c.id)}"><div><div class="n">${ANC.get(c.id)?`<span class="sosa">Sosa ${ANC.get(c.id).sosa}</span>`:''}${esc(name(I(c.id)))} <span class="muted" style="font-weight:400">${esc(years(I(c.id)))}</span></div><div class="s">${esc(c.txt)}</div></div><span class="lvl ${LV[c.lvl][1]}">${LV[c.lvl][0]}</span></a>`).join('')}</div>`).join('')||'<p class="muted">Aucun point détecté.</p>'}
+ <p class="meta" style="font-size:12px;margin-top:12px">Les dates approximatives (« vers », année seule) bénéficient d’une tolérance d’un an. Un point signalé n’est pas forcément une erreur : c’est une invitation à revoir l’acte.</p>`;
+ document.title='Contrôles · Arbre'}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(b){LS.set('chk-lvl',b.dataset.chk);route()}});
+function researchTabs(cur){const nC=checks().filter(c=>c.lvl!=='info').length;return`<div class="seg2 rtabs">${[['manques','Ancêtres à compléter','miss'],['averifier',`À vérifier (${TODO.length})`,'todo'],['controles',`Contrôles (${nC})`,'chk']].map(([h,l,k])=>`<a class="btn ${cur===k?'on':''}" href="#${h}">${l}</a>`).join('')}</div>`}
+
 /* ---------- vue : manques ---------- */
 function viewMissing(){
  setNav('manques');const byG=new Map();let maxG=0;
@@ -1152,7 +1251,7 @@ function viewMissing(){
  const miss=[];for(const[id,v]of ANC){const pr=parents(I(id));const mf=!pr.f||!I(pr.f),mm=!pr.m||!I(pr.m);if(mf||mm)miss.push({id,v,w:mf&&mm?'Parents inconnus':mf?'Père inconnu':'Mère inconnue'})}
  miss.sort((a,b)=>a.v.d-b.v.d||a.v.sosa-b.v.sosa);
  let cur=-1;const list=miss.map(m=>{const p=I(m.id),pl=p.birt&&p.birt.place;const h=m.v.d!==cur?`<h2>Génération ${cur=m.v.d}</h2>`:'';return h+`<a class="row" href="#p-${esc(m.id)}"><div><div class="n"><span class="sosa">Sosa ${m.v.sosa}</span>${esc(name(p))}</div><div class="s">${esc(years(p))}${pl?' · '+esc(pl.full):''}</div></div><div class="c" style="font-weight:500;font-size:13px">${m.w}</div></a>`}).join('');
- app.innerHTML=`<div class="mini"><div><div class="serif">Ancêtres à compléter</div><div class="meta">${ANC.size-1} ancêtres connus de ${esc(name(I(ROOT)))} · ${miss.length} pistes de recherche</div></div></div>
+ app.innerHTML=`${researchTabs('miss')}<div class="mini"><div><div class="serif">Ancêtres à compléter</div><div class="meta">${ANC.size-1} ancêtres connus de ${esc(name(I(ROOT)))} · ${miss.length} pistes de recherche</div></div></div>
  <div class="card"><h2 style="margin-top:0">Complétude par génération</h2>${rows.join('')}</div><div class="rows" style="margin-top:6px">${list}</div>`;
  document.title='À compléter · Arbre';
 }
@@ -1202,7 +1301,7 @@ async function loadFile(f){
  }catch(e){viewLoad(e.message||String(e))}
 }
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadFile(f);e.target.value=''});
-function init(text){D=parse(text);if(!Object.keys(D.I).length)throw new Error('Aucune personne trouvée dans le fichier.');SURN=null;DESC=new Map();buildIndex();OWNER=guessRoot(true);setRoot(guessRoot());FOCUS=ROOT;buildPlaces();buildAddresses()}
+function init(text){D=parse(text);if(!Object.keys(D.I).length)throw new Error('Aucune personne trouvée dans le fichier.');SURN=null;DESC=new Map();buildIndex();OWNER=guessRoot(true);setRoot(guessRoot());FOCUS=ROOT;buildPlaces();buildAddresses();buildNoteIndex();buildTodo()}
 let rz=innerWidth>=1000;addEventListener('resize',()=>{const w=innerWidth>=1000;if(w!==rz){rz=w;if(lastView==='p')route()}});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();$('#q').focus()}});
 function viewSetup(){app.innerHTML=`<div class="drop fade"><h1>Aucun arbre publié</h1><p>Ce site n’a pas encore de version de l’arbre. Publiez votre export Geneanet : il sera chiffré avec un mot de passe avant d’être envoyé sur GitHub.</p><div class="acts" style="justify-content:center"><a class="btn p" href="#publier" style="min-height:48px;padding:0 22px">Publier un premier export</a></div></div>`}
