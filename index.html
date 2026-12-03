@@ -202,6 +202,11 @@ mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
 .row.todo{grid-template-columns:28px minmax(0,1fr);cursor:pointer;align-items:start}.row.todo input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}.row.todo.done{opacity:.55}.row.todo.done .tdt{text-decoration:line-through}.tdt{font-size:14px}
 .lvl{font-size:11px;font-weight:600;border-radius:8px;padding:3px 8px;white-space:nowrap}.lvl.err{background:#fde2e2;color:#a3262b}.lvl.warn{background:#fff1cc;color:#8a5a00}.lvl.info{background:var(--card);color:var(--mut);border:1px solid var(--line)}
 .rtabs{margin-bottom:6px}
+.lmwrap{margin:14px 0 4px}.lmap{height:clamp(240px,38vh,380px);border-radius:14px;border:1px solid var(--line);overflow:hidden;background:var(--miss);z-index:0}
+.lmk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 12px Inter,system-ui,sans-serif;color:#1f2328;background:#fff;border:4px solid #2e6b4f;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.lmk.fam{border-color:#d9a21b}.legend i.lmk{border-radius:50%;background:#fff}.lmk.sm{display:inline-block;width:14px;height:14px;border-width:3px;vertical-align:-2px;margin-right:5px;box-shadow:none}
+.lmpop{max-height:180px;overflow:auto;margin:4px 0;font-size:12.5px;line-height:1.45}.lmfb{padding:16px;font-size:14px;color:var(--mut)}
+.leaflet-container a{color:#2e6b4f}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -890,22 +895,23 @@ function ageAt(b,e){if(!b||!e)return null;let a=e.y-b.y;if(b.m&&e.m&&(e.m<b.m||(
  const sure=b.m&&e.m&&!b.ap&&!e.ap;return(sure?'':'~')+(a===0?'moins d’un an':a+' an'+(a>1?'s':''))}
 let SHOWH=LS.get('hist',true);
 function lifeEvents(id){
- const p=I(id),out=[],add=(dt,label,detail,kind,link)=>{const v=ymd(dt);if(v)out.push({...v,date:dt,label,detail,kind,link})};
+ const p=I(id),out=[],places=[],add=(dt,label,detail,kind,link,place)=>{const v=ymd(dt);const o={...(v||{}),date:dt,label,detail,kind,link,place};if(place)places.push(o);if(v)out.push(o)};
  const pl=e=>e&&e.place?e.place.short+(e.place.dep?' ('+e.place.dep+')':''):'';
  const gw=(s,m,f)=>s==='F'?f:m;
- if(p.birt)add(p.birt.date,'Naissance',pl(p.birt),'self');
- if(p.bapm)add(p.bapm.date,'Baptême',pl(p.bapm),'self');
+ if(p.birt)add(p.birt.date,'Naissance',pl(p.birt),'self',null,p.birt.place);
+ if(p.bapm)add(p.bapm.date,'Baptême',pl(p.bapm),'self',null,p.bapm.place);
+ {const OT={RESI:'Résidence',EMIG:'Émigration',IMMI:'Immigration',GRAD:'Diplôme',RETI:'Retraite',CENS:'Recensement',MILI:'Service militaire',EVEN:'Événement',CONF:'Confirmation',FCOM:'Communion',ADOP:'Adoption'};for(const o of p.other)add(o.date,OT[o.t]||o.t,pl(o),'self',null,o.place)}
  const pr=parents(p);
- for(const[q,l]of[[pr.f,'Décès du père'],[pr.m,'Décès de la mère']])if(q&&I(q)&&I(q).deat)add(I(q).deat.date,l,name(I(q)),'fam',q);
+ for(const[q,l]of[[pr.f,'Décès du père'],[pr.m,'Décès de la mère']])if(q&&I(q)&&I(q).deat)add(I(q).deat.date,l,name(I(q)),'fam',q,I(q).deat.place);
  for(const u of unions(p)){const sp=u.sp&&I(u.sp);
-  if(u.f.marr)add(u.f.marr.date,'Mariage',(sp?'avec '+name(sp):'')+(pl(u.f.marr)?' · '+pl(u.f.marr):''),'self',u.sp);
-  if(sp&&sp.deat)add(sp.deat.date,gw(sp.sex,'Décès de l’époux','Décès de l’épouse'),name(sp),'fam',u.sp);
+  if(u.f.marr)add(u.f.marr.date,'Mariage',(sp?'avec '+name(sp):'')+(pl(u.f.marr)?' · '+pl(u.f.marr):''),'self',u.sp,u.f.marr.place);
+  if(sp&&sp.deat)add(sp.deat.date,gw(sp.sex,'Décès de l’époux','Décès de l’épouse'),name(sp),'fam',u.sp,sp.deat.place);
   for(const c of u.f.ch){const k=I(c);if(!k)continue;
-   if(k.birt||k.bapm)add((k.birt||k.bapm).date,gw(k.sex,'Naissance d’un fils','Naissance d’une fille'),name(k),'kid',c);
-   if(k.deat)add(k.deat.date,gw(k.sex,'Décès d’un fils','Décès d’une fille'),name(k),'fam',c);
-   if(k.fams)for(const fid of k.fams){const f=D.F[fid];if(f.marr){const s2=I(f.h===c?f.w:f.h);add(f.marr.date,gw(k.sex,'Mariage d’un fils','Mariage d’une fille'),name(k)+(s2?' avec '+name(s2):''),'kid',c)}}}}
- if(p.deat)add(p.deat.date,'Décès',pl(p.deat),'self');
- if(p.buri)add(p.buri.date,'Inhumation',pl(p.buri),'self');
+   if(k.birt||k.bapm)add((k.birt||k.bapm).date,gw(k.sex,'Naissance d’un fils','Naissance d’une fille'),name(k),'kid',c,(k.birt||k.bapm).place);
+   if(k.deat)add(k.deat.date,gw(k.sex,'Décès d’un fils','Décès d’une fille'),name(k),'fam',c,k.deat.place);
+   if(k.fams)for(const fid of k.fams){const f=D.F[fid];if(f.marr){const s2=I(f.h===c?f.w:f.h);add(f.marr.date,gw(k.sex,'Mariage d’un fils','Mariage d’une fille'),name(k)+(s2?' avec '+name(s2):''),'kid',c,f.marr.place)}}}}
+ if(p.deat)add(p.deat.date,'Décès',pl(p.deat),'self',null,p.deat.place);
+ if(p.buri)add(p.buri.date,'Inhumation',pl(p.buri),'self',null,p.buri.place);
  const b=ymd(p.birt&&p.birt.date)||ymd(p.bapm&&p.bapm.date),dd=ymd(p.deat&&p.deat.date)||ymd(p.buri&&p.buri.date);
  const own=out.map(e=>e.y),now=new Date().getFullYear();
  let eb=b?b.y:null;if(eb==null){const c=out.filter(e=>e.kind==='kid'&&/^Naissance/.test(e.label)).map(e=>e.y-27),m=out.filter(e=>e.label==='Mariage').map(e=>e.y-24);const all=[...c,...m];if(all.length)eb=Math.min(...all)}
@@ -917,19 +923,21 @@ function lifeEvents(id){
   const deps=personDeps(id);if(!deps.size){const q=parents(p);for(const x of[q.f,q.m])if(x&&I(x))personDeps(x).forEach(v=>deps.add(v))}
   for(const[y,m,d,l,dd]of HISTR)if(y>=start&&y<=end&&dd.some(v=>deps.has(v))&&!(b&&y===b.y&&m&&b.m&&m<b.m))res.push({y,m,d,label:l,kind:'hist',reg:true})}
  res.sort((a,c)=>a.y-c.y||(a.m||13)-(c.m||13)||(a.d||32)-(c.d||32)||(a.kind==='hist')-(c.kind==='hist'));
- return{list:res,b,est,end,start}}
+ return{list:res,b,est,end,start,places}}
 function viewLife(id){
  visit(id);setNav('');const p=I(id),L=lifeEvents(id);
  const fd=e=>e.kind==='hist'?(e.d?(e.d===1?'1er':e.d)+' ':'')+(e.m?MFR[e.m]+' ':'')+e.y:fdate(e.date);
  app.innerHTML=`<div class="card fade" style="max-width:820px;margin:0 auto">
  <div class="meta">Chronologie</div><h1>${esc(name(p))}</h1><div class="meta">${esc(years(p))}${relText(id)?' · '+esc(relText(id)):''}</div>
  <div class="acts"><a class="btn" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#arbre-${esc(id)}">Éventail</a><button class="btn ${SHOWH?'p':''}" data-hist aria-pressed="${SHOWH}">${SHOWH?'✓ ':''}Contexte historique</button></div>
+ <div class="lmwrap"><div id="lmap" class="lmap" role="img" aria-label="Carte des lieux de vie"></div><div class="legend"><span><i class="lmk own sm"></i>Lieux de sa vie (le pointillé suit l’ordre chronologique)</span><span><i class="lmk fam sm"></i>Événements de la famille proche</span><span>Le chiffre = nombre d’événements</span></div><div class="meta" id="lmmiss" style="font-size:12px"></div></div>
  ${L.est&&SHOWH?`<p class="meta" style="font-size:13px">${L.b?'Date de décès inconnue':'Dates de naissance et de décès inconnues'} : contexte affiché jusqu’en ${L.end} environ (estimation).</p>`:''}
  ${!L.list.length?'<p class="muted">Aucune date connue pour cette personne.</p>':`<ol class="tl2">${L.list.map(e=>{const a=e.kind!=='self'||e.label!=='Naissance'?ageAt(L.b,e):null;
   const lbl=e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail||'');
   return`<li class="k-${e.kind}"><span class="ty">${e.y}</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${e.reg?'<span class="rg">Région</span> ':''}${esc(e.label)}</div>${e.kind!=='hist'&&e.detail?`<div class="td">${lbl}</div>`:''}<div class="tm">${esc(fd(e))}${a&&e.label!=='Naissance'?` · ${e.kind==='hist'?'avait ':''}${esc(a)}`:''}</div></div></li>`}).join('')}</ol>`}
  <p class="meta" style="font-size:12px;margin-top:14px">Événements familiaux tirés de l’arbre ; repères historiques nationaux, et régionaux selon les lieux de vie (Aveyron, Auvergne, Paris, Orléanais…).</p></div>`;
  document.title='Chronologie · '+name(p);
+ drawLifeMap(L);
 }
 app.addEventListener('click',e=>{if(e.target.closest('[data-hist]')){SHOWH=!SHOWH;LS.set('hist',SHOWH);route()}});
 
@@ -1242,6 +1250,45 @@ function viewChecks(){setNav('manques');const C=checks(),f=LS.get('chk-lvl','all
  document.title='Contrôles · Arbre'}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(b){LS.set('chk-lvl',b.dataset.chk);route()}});
 function researchTabs(cur){const nC=checks().filter(c=>c.lvl!=='info').length;return`<div class="seg2 rtabs">${[['manques','Ancêtres à compléter','miss'],['averifier',`À vérifier (${TODO.length})`,'todo'],['controles',`Contrôles (${nC})`,'chk']].map(([h,l,k])=>`<a class="btn ${cur===k?'on':''}" href="#${h}">${l}</a>`).join('')}</div>`}
+
+/* ---------- carte des lieux de vie (chronologie) ---------- */
+let LEAF=null;
+function loadLeaflet(){if(LEAF)return LEAF;LEAF=new Promise((ok,ko)=>{if(window.L)return ok(window.L);
+ const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(c);
+ const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>window.L?ok(window.L):ko();s.onerror=ko;document.head.appendChild(s);
+ setTimeout(()=>ko(new Error('timeout')),9000)});LEAF.catch(()=>{});return LEAF}
+const geoKey=pl=>{const code=(pl.raw.split(',').map(x=>x.trim()).find(x=>/^\d[\dAB]\d{3}$/i.test(x))||'').toUpperCase();const L=pl.loc||{};return code?'c'+code:'n'+norm(L.commune||pl.short)+'|'+(L.dep||L.country||'')};
+async function geocode(pl){const k=geoKey(pl),cached=LS.get('geo:'+k,undefined);if(cached!==undefined)return cached;let r=null;const L=pl.loc||{};
+ const cl=s=>s.replace(/^\[|\]$/g,'').trim();
+ try{if(k[0]==='c'){const j=await(await fetch(`https://geo.api.gouv.fr/communes/${k.slice(1)}?fields=centre,nom`)).json();if(j&&j.centre)r=[j.centre.coordinates[1],j.centre.coordinates[0]]}
+  if(!r&&(L.country==='France'||L.dep)){const q=`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent(cl(L.commune||pl.short))}${L.dep?'&codeDepartement='+L.dep:''}&fields=centre&boost=population&limit=1`;const j=await(await fetch(q)).json();if(j&&j[0]&&j[0].centre)r=[j[0].centre.coordinates[1],j[0].centre.coordinates[0]]}
+  if(!r&&L.country&&L.country!=='France'&&L.country!=='Non localisé'){const j=await(await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=fr&q=${encodeURIComponent(cl(L.commune||pl.short)+', '+L.country)}`)).json();if(j&&j[0])r=[+j[0].lat,+j[0].lon]}
+ }catch(e){return null}
+ LS.set('geo:'+k,r||0);return r||0}
+let LMAP=null;
+async function drawLifeMap(L){const box=$('#lmap');if(!box)return;
+ const evs=L.places.filter(e=>e.place&&e.place.raw);if(!evs.length){box.parentElement.remove();return}
+ let Lf;try{Lf=await loadLeaflet()}catch(e){box.innerHTML=`<div class="lmfb">${REMOTE?'Carte indisponible (pas de connexion ?).':'La carte s’affiche sur votre site'} — lieux : ${[...new Set(evs.map(e=>e.place.short))].map(esc).join(', ')}</div>`;return}
+ if(!$('#lmap'))return;
+ const groups=new Map();for(const e of evs){const k=geoKey(e.place);if(!groups.has(k))groups.set(k,{pl:e.place,evs:[]});groups.get(k).evs.push(e)}
+ const pts=[];let i=0;const arr=[...groups.values()];
+ await Promise.all(Array.from({length:4},async()=>{while(i<arr.length){const g=arr[i++];g.ll=await geocode(g.pl)}}));
+ if(!$('#lmap'))return;
+ if(LMAP){LMAP.remove();LMAP=null}
+ LMAP=Lf.map('lmap',{scrollWheelZoom:false,attributionControl:true});
+ Lf.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(LMAP);
+ const own=[];const miss=[];
+ for(const g of arr){if(!g.ll){miss.push(g.pl.short);continue}
+  const self=g.evs.some(e=>e.kind==='self'),n=g.evs.length;pts.push(g.ll);
+  const ic=Lf.divIcon({className:'',html:`<div class="lmk ${self?'own':'fam'}">${n}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+  const yrs=e=>e.y?e.y:'s.d.';
+  Lf.marker(g.ll,{icon:ic}).addTo(LMAP).bindPopup(`<b>${esc(g.pl.short)}</b>${g.pl.dep&&DEPS[g.pl.loc&&g.pl.loc.dep]?' <span style="color:#777">('+esc(DEPS[g.pl.loc.dep][0])+')</span>':''}<div class="lmpop">${g.evs.sort((a,b)=>(a.y||9999)-(b.y||9999)).map(e=>`<div><b>${yrs(e)}</b> ${esc(e.label)}${e.kind!=='self'&&e.detail?' — '+esc(e.detail):''}</div>`).join('')}</div>${g.pl.k!=null?`<a href="#lieu-${g.pl.k}">Voir la commune</a>`:''}`);
+  for(const e of g.evs)if(e.kind==='self'&&e.y)own.push([e.y,(e.m||0),g.ll])}
+ own.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const path=own.map(x=>x[2]).filter((p,j,a)=>!j||p!==a[j-1]);
+ if(path.length>1)Lf.polyline(path,{color:'#2e6b4f',weight:3,dashArray:'6 6',opacity:.8}).addTo(LMAP);
+ if(pts.length===1)LMAP.setView(pts[0],9);else if(pts.length)LMAP.fitBounds(pts,{padding:[30,30],maxZoom:11});else{box.innerHTML='<div class="lmfb">Lieux non localisés.</div>';return}
+ if(miss.length)$('#lmmiss').textContent='Non placés sur la carte : '+[...new Set(miss)].join(', ');
+ setTimeout(()=>LMAP&&LMAP.invalidateSize(),200)}
 
 /* ---------- vue : manques ---------- */
 function viewMissing(){
