@@ -1144,7 +1144,7 @@ function personDeps(id){const p=I(id),s=new Set();for(const e of[p.birt,p.bapm,p
 let ADDR=[],AKEY=new Map();
 const ARE=/(?:\b(\d{1,4})(?:\s?(?:bis|ter))?,?\s+)?\b(rue|boulevard|bd|avenue|place|impasse|passage|quai|cité|faubourg|villa|allée|square)\s+((?:de la |de l['’]|du |des |de |d['’])?[A-ZÉÈÊÀÂÎÔ][\wÀ-ÿ'’\-]+(?:[ \-](?:[A-ZÉÈÊÀÂÎÔ][\wÀ-ÿ'’\-]+|de|du|des|la|le|les|d['’][A-ZÉ][\wÀ-ÿ\-]+))*)/g;
 function buildAddresses(){ADDR=[];AKEY=new Map();
- const add=(m,ctx,pid,src)=>{let nm=m[3].replace(/\s+(de|du|des|la|le|les)$/,'');const type=m[2].toLowerCase().replace(/^bd$/,'boulevard');const k=type+' '+norm(nm);
+ const add=(m,ctx,pid,src)=>{let nm=m[3].replace(/\s+(Paris|Lyon|Marseille|Orléans)(\s.*)?$/,'').replace(/\s+(de|du|des|la|le|les)$/,'');const type=m[2].toLowerCase().replace(/^bd$/,'boulevard');const k=type+' '+norm(nm).replace(/^(de la|de l|du|des|de|d) /,'');
   if(!AKEY.has(k)){AKEY.set(k,ADDR.length);ADDR.push({i:ADDR.length,street:type+' '+nm,nums:new Set(),refs:[]})}
   const A=ADDR[AKEY.get(k)];if(m[1])A.nums.add(m[1]);if(!A.refs.some(r=>r.pid===pid&&r.ctx===ctx))A.refs.push({pid,ctx,src,num:m[1]||''})};
  const scan=(txt,pid,src)=>{if(!txt)return;ARE.lastIndex=0;let m;while(m=ARE.exec(txt)){const a=Math.max(0,m.index-90),b=Math.min(txt.length,m.index+m[0].length+90);add(m,(a?'…':'')+txt.slice(a,b).replace(/\s+/g,' ').trim()+(b<txt.length?'…':''),pid,src)}};
@@ -1152,7 +1152,7 @@ function buildAddresses(){ADDR=[];AKEY=new Map();
   p.occu.forEach(o=>scan(o,p.id,'Profession'));p.notes.forEach(n=>scan(n,p.id,'Note'));p.srcs.forEach(n=>scan(n,p.id,'Source'))}
  for(const f of Object.values(D.F))if(f.marr&&f.marr.place&&f.marr.place.loc&&f.marr.place.loc.hamlet)for(const x of[f.h,f.w].filter(Boolean))scan(f.marr.place.loc.hamlet+' (Mariage, '+f.marr.place.short+')',x,'Mariage');
  ADDR.forEach(A=>{A.pids=new Set(A.refs.map(r=>r.pid));A.years=A.refs.map(r=>(r.ctx.replace(/\d{1,2}\/\d{1,2}\/20\d\d/g,'').match(/\b(1[5-9]\d\d|20[0-2]\d)\b/g)||[]).map(Number)).flat().filter(y=>y<new Date().getFullYear()-1)});
- ADDR.sort((a,b)=>b.pids.size-a.pids.size||a.street.localeCompare(b.street));ADDR.forEach((A,i)=>{A.i=i;AKEY.set(A.street.split(' ')[0]+' '+norm(A.street.split(' ').slice(1).join(' ')),i)})}
+ ADDR.sort((a,b)=>b.pids.size-a.pids.size||a.street.localeCompare(b.street));ADDR.forEach((A,i)=>{A.i=i})}
 const addrLabel=A=>(A.nums.size?[...A.nums].sort((a,b)=>a-b).join(', ')+' ':'')+A.street;
 function addrsOf(id){return ADDR.filter(A=>A.pids.has(id))}
 function addrListHTML(){if(!ADDR.length)return'';return`<h2>Adresses mentionnées</h2><div class="rows">${ADDR.slice(0,40).map(A=>`<a class="row" href="#adresse-${A.i}"><div><div class="n">${esc(addrLabel(A))}</div><div class="s">${[...A.pids].slice(0,4).map(x=>esc(name(I(x)))).join(', ')}${A.pids.size>4?'…':''}</div></div><div class="c">${A.pids.size}</div></a>`).join('')}</div>`}
