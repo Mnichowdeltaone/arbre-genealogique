@@ -245,6 +245,14 @@ mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
 @media(min-width:1100px) and (min-height:700px){.dash .dt b{-webkit-line-clamp:1}.dash .deph .dl,.dash .dcom .dl{overflow:hidden}main:has(.dash){padding-top:12px;padding-bottom:8px}.dash{height:calc(100vh - 76px - 52px);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:1099px){.dash .dtop{grid-template-columns:minmax(0,1fr)}.dash .dacts{justify-content:flex-start}.dkpi,.dcomp,.deph,.dcom{grid-column:span 6}.dmap{grid-column:1/-1;grid-row:auto}.dmapb .fmap{max-height:420px}}
 @media(max-width:640px){.dash{gap:10px}.dkpi,.dcomp,.deph,.dcom,.dmap{grid-column:1/-1}.kg{grid-template-columns:repeat(3,1fr)}.kt b{font-size:20px}.dtop{padding:10px 12px}.dlogo{width:42px;height:38px}.dacts .btn{min-height:34px;padding:0 10px;font-size:12.5px}.dl{max-height:260px}.dmapb .fmap{max-height:330px}}
+.tip{position:fixed;z-index:90;background:#1f2328;color:#fff;font-size:13px;line-height:1.4;padding:8px 11px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .15s;max-width:300px}.tip.on{opacity:1}
+.hero{position:relative;height:clamp(150px,24vh,230px);border-radius:18px;overflow:hidden;margin-bottom:12px;background:linear-gradient(135deg,#2e6b4f,#4f86c0)}
+.hero .hph{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .6s;transform:scale(1.02)}.hero .hph.in{opacity:1}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.65));pointer-events:none}
+.hinfo{position:absolute;left:14px;right:14px;bottom:10px;z-index:2;color:#fff;display:grid;gap:6px}.hpl{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(17px,2.2vw,22px);font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.hchips{display:flex;gap:6px;overflow-x:auto}.hchip{flex:none;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.28);color:#fff;border-radius:14px;padding:3px 10px;font-size:12.5px;cursor:pointer;backdrop-filter:blur(4px)}.hchip small{opacity:.8}.hchip.on{background:#fff;color:#1f2328}
+.hcred{position:absolute;top:-130px;right:0}.hinfo .hcred{position:static;font-size:10.5px;opacity:.85}.hcred a{color:#fff;text-decoration:underline}
+.hero.load .hpl::after{content:" · recherche de la photo…";font-weight:400;font-size:13px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -535,7 +543,7 @@ function personHTML(id){
  const p=I(id),pr=parents(p),rel=relText(id),sosa=ANC.get(id),fav=favs().includes(id);
  const sib=siblings(p),un=unions(p);
  const OT={RESI:'Résidence',EMIG:'Émigration',IMMI:'Immigration',GRAD:'Diplôme',RETI:'Retraite',CENS:'Recensement',MILI:'Service militaire',EVEN:'Événement',CONF:'Confirmation',FCOM:'Communion',ADOP:'Adoption'};
- return`<div class="card fade">
+ return`${heroHTML(id)}<div class="card fade">
   ${portrait(id)?`<button class="por" data-mopen="${esc(portrait(id).id)}" aria-label="Photo"><img src="${esc(portrait(id).thumb)}" alt=""></button>`:''}
   <div class="meta">${p.sex==='M'?'Homme':p.sex==='F'?'Femme':''}${p.nick?' · dit « '+esc(p.nick)+' »':''}</div>
   <h1>${esc(name(p))}</h1>
@@ -573,7 +581,7 @@ function viewPerson(id){
  const wide=innerWidth>=1000;
  app.innerHTML=wide?`<div class="grid"><div>${personHTML(id)}</div><div class="sticky">${fanShell(id,true)}</div></div>`:personHTML(id);
  if(wide)drawFan(id,true);
- document.title=name(I(id))+' · Lignées';
+ document.title=name(I(id))+' · Lignées';fillHero(0);
 }
 document.getElementById('refbar').addEventListener('click',e=>{const r=e.target.closest('[data-root]');if(r){setRoot(r.dataset.root);toast('Référence : '+name(I(r.dataset.root)));route()}});
 app.addEventListener('click',e=>{
@@ -977,7 +985,7 @@ function lifeEvents(id){
 function viewLife(id){
  visit(id);setNav('');const p=I(id),L=lifeEvents(id);
  const fd=e=>e.kind==='hist'?(e.d?(e.d===1?'1er':e.d)+' ':'')+(e.m?MFR[e.m]+' ':'')+e.y:fdate(e.date);
- app.innerHTML=`<div class="card fade" style="max-width:820px;margin:0 auto">
+ app.innerHTML=`<div style="max-width:820px;margin:0 auto">${heroHTML(id)}</div><div class="card fade" style="max-width:820px;margin:0 auto">
  <div class="meta">Chronologie</div><h1>${esc(name(p))}</h1><div class="meta">${esc(years(p))}${relText(id)?' · '+esc(relText(id)):''}</div>
  <div class="acts"><a class="btn" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#arbre-${esc(id)}">Éventail</a><button class="btn ${SHOWH?'p':''}" data-hist aria-pressed="${SHOWH}">${SHOWH?'✓ ':''}Contexte historique</button></div>
  <div class="lmwrap"><div id="lmap" class="lmap" role="img" aria-label="Carte des lieux de vie"></div><div class="legend"><span><i class="lmk own sm"></i>Lieux de sa vie (le pointillé suit l’ordre chronologique)</span><span><i class="lmk fam sm"></i>Événements de la famille proche</span><span>Le chiffre = nombre d’événements</span></div><div class="meta" id="lmmiss" style="font-size:12px"></div></div>
@@ -990,7 +998,7 @@ function viewLife(id){
  ${L.und.length?`<h2>Sans date dans l’arbre (${L.und.length})</h2><ol class="tl2 und">${L.und.map(e=>`<li class="k-${e.kind}"><span class="ty">?</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${esc(e.label)}</div>${e.detail?`<div class="td">${e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail)}</div>`:''}<div class="tm">date inconnue — à compléter dans Geneanet</div></div></li>`).join('')}</ol>`:''}
  <p class="meta" style="font-size:12px;margin-top:14px">Événements familiaux tirés de l’arbre ; repères historiques nationaux, et régionaux selon les lieux de vie (Aveyron, Auvergne, Paris, Orléanais…).</p></div>`;
  document.title='Chronologie · '+name(p);
- drawLifeMap(L);
+ drawLifeMap(L);fillHero(0);
 }
 app.addEventListener('click',e=>{if(e.target.closest('[data-hist]')){SHOWH=!SHOWH;LS.set('hist',SHOWH);route()}});
 
@@ -1395,6 +1403,96 @@ function recentCommentsHTML(n){if(!CCFG||!COMMENTS.length)return'';const L=[...C
 function viewComments(){setNav('');const L=[...COMMENTS].sort((a,b)=>b.date.localeCompare(a.date));if(EDITOR())LS.set(ghKey('cseen'),new Date().toISOString());
  app.innerHTML=`<div class="mini fade"><div><div class="serif">Commentaires de la famille</div><div class="meta">${L.length} commentaire${L.length>1?'s':''} · du plus récent au plus ancien</div></div></div><div class="card">${L.map(c=>commentItem(c,true)).join('')||'<p class="muted">Aucun commentaire pour l’instant.</p>'}</div>
  ${EDITOR()?'<p class="meta" style="font-size:13px">Les commentaires ne modifient pas l’arbre : reportez dans Geneanet ce qui se vérifie.</p>':''}`;document.title='Commentaires · Lignées'}
+
+/* ---------- info-bulles didactiques ---------- */
+const TIPS=[
+ [/^#accueil$/,'Retour au tableau de bord : chiffres clés, complétude, carte des lieux, anniversaires et commentaires.'],
+ [/^#p-/,'Ouvre la fiche de la personne : dates, lieux, parents, unions, enfants, notes, photos et commentaires.'],
+ [/^#arbre-/,'Éventail des ancêtres : chaque anneau est une génération ; touchez un ancêtre pour recentrer l’éventail sur lui.'],
+ [/^#vie-/,'Chronologie de la vie : événements personnels et familiaux année par année, avec l’âge, le contexte historique et la carte des lieux.'],
+ [/^#sablier-/,'Arbre en sablier : grands-parents et parents au-dessus, enfants et petits-enfants en dessous. Le repère doré montre la lignée vers la personne de référence.'],
+ [/^#desc-/,'Descendance : tous les descendants connus, branche par branche ; touchez ▸ pour déplier.'],
+ [/^#lien/,'Quel lien entre nous ? Choisissez deux personnes pour connaître leur lien de parenté et le chemin qui les relie.'],
+ [/^#livret-/,'Livret de famille imprimable : fiches de toute une branche (ascendance ou descendance), à enregistrer en PDF.'],
+ [/^#noms$/,'Liste des patronymes de l’arbre, avec le nombre de personnes et la période ; touchez un nom pour voir toute la branche.'],
+ [/^#nom-/,'Toutes les personnes portant ce nom, de la plus ancienne à la plus récente.'],
+ [/^#lieux$/,'Carte de France des lieux de la famille : la taille des bulles indique le nombre de personnes, la couleur la lignée.'],
+ [/^#dep-/,'Les communes de ce département où la famille a vécu.'],
+ [/^#lieu-/,'Page de la commune : familles présentes et chronologie de tous les événements qui s’y sont passés.'],
+ [/^#adresse-/,'Page de l’adresse : toutes les personnes et mentions liées à cette rue.'],
+ [/^#manques$/,'Ancêtres à compléter : part des ancêtres connus par génération et liste de ceux dont les parents manquent.'],
+ [/^#averifier$/,'Points « À VÉRIFIER » relevés dans les notes et sources, à cocher au fur et à mesure.'],
+ [/^#controles$/,'Contrôles de cohérence : dates impossibles ou improbables, doublons possibles, fiches incomplètes.'],
+ [/^#medias$/,'Toutes les photos et tous les documents ajoutés aux fiches, classés par personne.'],
+ [/^#nouveautes$/,'Quoi de neuf ? Compare deux versions publiées de l’arbre : personnes ajoutées, retirées et fiches modifiées.'],
+ [/^#publier$/,'Administration : publier un nouvel export Geneanet (chiffré) sur le site familial.'],
+ [/^#commentaires$/,'Tous les commentaires et observations laissés par la famille, du plus récent au plus ancien.'],
+ [/^#notes-/,'Toutes les fiches dont les notes ou sources contiennent ce texte.']];
+function tipFor(el){if(el.dataset.tip)return el.dataset.tip;
+ const h=el.getAttribute&&el.getAttribute('href');if(h&&h.startsWith('#')){for(const[re,t]of TIPS)if(re.test(h))return t}
+ const id=el.id,ds=el.dataset;
+ if(id==='share')return'Partager : crée le lien à envoyer à la famille (SMS, e-mail, WhatsApp) pour consulter l’arbre sans mot de passe.';
+ if(id==='welq')return'Placez-vous dans l’arbre : cherchez votre nom puis touchez « C’est moi » sur votre fiche.';
+ if(id==='chg')return'Ouvrir un autre fichier GEDCOM (.ged ou .zip exporté de Geneanet).';
+ if(id==='forget')return'Efface de cet appareil le mot de passe et le jeton GitHub (à faire sur un appareil prêté).';
+ if(ds.fav!=null)return'Épingler : ajoute cette personne à vos favoris, visibles sur le tableau de bord.';
+ if(ds.root!=null)return EDITOR()?'Définir comme référence : les liens de parenté, numéros Sosa et côtés paternel/maternel seront calculés depuis cette personne.':'C’est moi : l’application calculera tous les liens de parenté depuis vous.';
+ if(ds.hist!=null)return'Affiche ou masque les grands événements historiques (nationaux et régionaux) dans la chronologie.';
+ if(ds.g!=null)return`Afficher ${ds.g} générations dans l’éventail.`;
+ if(ds.reset!=null)return'Recentrer l’éventail et annuler le zoom.';
+ if(ds.pf!=null)return'Filtrer les lieux selon la lignée.';
+ if(ds.all!=null)return ds.all==='1'?'Déplier toutes les branches de la descendance.':'Replier toutes les branches.';
+ if(ds.swap!=null)return'Inverser les deux personnes comparées.';
+ if(ds.cev!=null)return'Lire ou ajouter un commentaire sur cet événement précis.';
+ if(ds.mopen!=null)return'Ouvrir la photo ou le document en grand.';
+ if(ds.cdel!=null)return'Supprimer ce commentaire (deux appuis pour confirmer).';
+ if(ds.ph!=null)return'Afficher la photo de ce lieu.';
+ if(el.closest&&el.closest('.cform'))return'Publier : votre commentaire sera visible par toute la famille, signé de votre nom.';
+ if(el.querySelector&&el.querySelector('#mf'))return'Ajouter des photos ou documents (actes, portraits…) : ils sont chiffrés puis rangés sur le site familial.';
+ return''}
+{const tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip);let cur=null,lp=null;
+ const show=(el)=>{const t=tipFor(el);if(!t){hide();return}cur=el;tip.textContent=t;tip.classList.add('on');const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-16);tip.style.maxWidth=w+'px';
+  const tw=tip.offsetWidth,th=tip.offsetHeight;let x=Math.max(8,Math.min(innerWidth-tw-8,r.left+r.width/2-tw/2)),y=r.bottom+8;if(y+th>innerHeight-8)y=r.top-th-8;tip.style.left=x+'px';tip.style.top=y+'px'};
+ const hide=()=>{cur=null;tip.classList.remove('on')};
+ const sel='a.btn,button,a.chip,nav a,.kt,.dlinks a,label.btn,.pm,.mt';
+ document.addEventListener('mouseover',e=>{if(matchMedia('(hover:none)').matches)return;const el=e.target.closest(sel);if(el&&el!==cur){clearTimeout(show.t);show.t=setTimeout(()=>show(el),350)}else if(!el){clearTimeout(show.t);hide()}});
+ document.addEventListener('focusin',e=>{const el=e.target.closest(sel);if(el)show(el)});document.addEventListener('focusout',hide);
+ document.addEventListener('touchstart',e=>{const el=e.target.closest(sel);if(!el)return hide();clearTimeout(lp);lp=setTimeout(()=>{show(el);el.dataset.lp='1'},550)},{passive:true});
+ document.addEventListener('touchend',()=>{clearTimeout(lp);setTimeout(hide,2600)},{passive:true});document.addEventListener('touchmove',()=>clearTimeout(lp),{passive:true});
+ document.addEventListener('click',e=>{const el=e.target.closest('[data-lp]');if(el){delete el.dataset.lp;e.preventDefault();e.stopPropagation()}},true);
+ addEventListener('scroll',hide,{passive:true});addEventListener('hashchange',hide)}
+/* ---------- photos des lieux (Wikimedia Commons) ---------- */
+const WDQ='https://query.wikidata.org/sparql?format=json&query=';
+async function sparqlImg(where){const q=`SELECT ?item ?itemLabel ?img WHERE { ${where} ?item wdt:P18 ?img. SERVICE wikibase:label { bd:serviceParam wikibase:language "fr". } } LIMIT 1`;
+ const j=await(await fetch(WDQ+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}})).json();const b=j.results.bindings[0];return b?{file:decodeURIComponent(b.img.value.split('/').pop()),label:b.itemLabel.value}:null}
+async function commonsInfo(file){const j=await(await fetch(`https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1600&titles=${encodeURIComponent('File:'+file)}`)).json();
+ const pg=Object.values(j.query.pages)[0],ii=pg&&pg.imageinfo&&pg.imageinfo[0];if(!ii)return null;const md=ii.extmetadata||{},strip=h=>String(h||'').replace(/<[^>]+>/g,'').trim();
+ return{url:ii.thumburl||ii.url,page:ii.descriptionurl,artist:strip(md.Artist&&md.Artist.value).slice(0,80),lic:strip(md.LicenseShortName&&md.LicenseShortName.value)}}
+const REG={'11':['Île-de-France','Q13917'],'24':['Centre-Val de Loire','Q13947'],'76':['Occitanie','Q18678265'],'84':['Auvergne-Rhône-Alpes','Q18338206'],'28':['Normandie','Q18677875'],'75':['Nouvelle-Aquitaine','Q18678082'],'52':['Pays de la Loire','Q16994'],'53':['Bretagne','Q12130'],'44':['Grand Est','Q18677983'],'32':['Hauts-de-France','Q18677767'],'27':['Bourgogne-Franche-Comté','Q18578267'],'93':['Provence-Alpes-Côte d’Azur','Q15104'],'94':['Corse','Q14112']};
+async function placePhoto(pl){if(!pl||!pl.raw)return null;const k='img:'+geoKey(pl),c=LS.get(k,undefined);if(c!==undefined)return c||null;
+ const L=pl.loc||{};let code=(geoKey(pl)[0]==='c')?geoKey(pl).slice(1):null,dep=L.dep,reg=null,res=null,level='commune';
+ try{
+  if(!code&&(L.country==='France'||dep)){const j=await(await fetch(`https://geo.api.gouv.fr/communes?nom=${encodeURIComponent((L.commune||pl.short).replace(/^\[|\]$/g,''))}${dep?'&codeDepartement='+dep:''}&fields=code,codeDepartement,codeRegion&boost=population&limit=1`)).json();if(j&&j[0]){code=j[0].code;dep=j[0].codeDepartement;reg=j[0].codeRegion}}
+  else if(code){const j=await(await fetch(`https://geo.api.gouv.fr/communes/${code}?fields=codeDepartement,codeRegion`)).json();if(j){dep=j.codeDepartement||dep;reg=j.codeRegion}}
+  let hit=code?await sparqlImg(`?item wdt:P374 "${code}".`):null;
+  if(!hit&&dep){hit=await sparqlImg(`?item wdt:P2586 "${dep}".`);level='département'}
+  if(!hit&&reg&&REG[reg]){hit=await sparqlImg(`BIND(wd:${REG[reg][1]} AS ?item)`);level='région'}
+  if(!hit&&L.country&&L.country!=='France'&&L.country!=='Non localisé'){const j=await(await fetch(`https://fr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent((L.commune||pl.short).replace(/ /g,'_'))}`)).json();if(j&&j.originalimage){res={url:(j.thumbnail&&j.thumbnail.source||j.originalimage.source).replace(/\/\d+px-/,'/1600px-'),page:j.content_urls&&j.content_urls.desktop.page,artist:'',lic:'',label:j.title,level:'ville'}}}
+  if(hit){const inf=await commonsInfo(hit.file);if(inf)res={...inf,label:hit.label,level}}
+ }catch(e){return null}
+ LS.set(k,res||0);return res}
+function personPlaces(p){const L=[],seen=new Set(),add=(l,e)=>{if(e&&e.place&&e.place.raw){const k=geoKey(e.place);if(!seen.has(k)){seen.add(k);L.push({l,pl:e.place})}}};
+ add('naissance',p.birt);add('baptême',p.bapm);for(const u of unions(p))add('mariage',u.f.marr);for(const o of p.other)add('résidence',o);add('décès',p.deat);add('inhumation',p.buri);return L}
+const heroHTML=id=>REMOTE&&personPlaces(I(id)).length?`<div class="hero" id="hero" data-pid="${esc(id)}"><div class="hph"></div><div class="hinfo"><div class="hpl"></div><div class="hchips">${personPlaces(I(id)).slice(0,5).map((x,i)=>`<button class="hchip${i?'':' on'}" data-ph="${i}">${esc(x.pl.short)} <small>${esc(x.l)}</small></button>`).join('')}</div><div class="hcred"></div></div></div>`:'';
+async function fillHero(i){const h=$('#hero');if(!h)return;const pid=h.dataset.pid,L=personPlaces(I(pid)),x=L[i||0];if(!x)return;
+ h.querySelectorAll('.hchip').forEach((b,j)=>b.classList.toggle('on',j===(i||0)));h.classList.add('load');
+ const ph=await placePhoto(x.pl);if(!$('#hero')||$('#hero').dataset.pid!==pid)return;h.classList.remove('load');
+ const img=h.querySelector('.hph');
+ if(ph&&ph.url){const im=new Image();im.onload=()=>{img.style.backgroundImage=`url("${ph.url.replace(/"/g,'%22')}")`;img.classList.add('in')};im.src=ph.url;
+  h.querySelector('.hpl').textContent=`${x.pl.short} · lieu de ${x.l}${ph.level!=='commune'&&ph.level!=='ville'?` (photo : ${ph.level} — ${ph.label})`:''}`;
+  h.querySelector('.hcred').innerHTML=`<a href="${esc(ph.page||'#')}" target="_blank" rel="noopener">Photo${ph.artist?' : '+esc(ph.artist):''}${ph.lic?' · '+esc(ph.lic):''} · Wikimedia Commons</a>`}
+ else{img.style.backgroundImage='';img.classList.remove('in');h.querySelector('.hpl').textContent=`${x.pl.short} · lieu de ${x.l} (aucune photo trouvée)`;h.querySelector('.hcred').textContent=''}}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){fillHero(+b.dataset.ph)}});
 
 /* ---------- vue : manques ---------- */
 function viewMissing(){
