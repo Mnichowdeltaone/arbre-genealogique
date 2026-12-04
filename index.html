@@ -1532,7 +1532,7 @@ function viewHome(){
   ${rec.length||fv.length?`<h3 class="dh2">${fv.length?'Favoris':'Consultés récemment'}</h3><div class="dchips">${(fv.length?fv:rec).slice(0,5).map(x=>`<a class="chip" href="#p-${esc(x)}">${esc(first(I(x)))} ${esc(I(x).sur)}</a>`).join('')}</div>`:''}</section>
  <section class="dk dcomp"><h3>Complétude des ancêtres <a class="plk" href="#manques">détail</a></h3><div class="cgs">${bars.join('')}</div>
   <div class="dlinks"><a href="#manques"><b>${miss}</b><span>ancêtres à compléter</span></a><a href="#averifier"><b>${TODO.length}</b><span>points à vérifier</span></a><a href="#controles"><b>${nChk}</b><span>contrôles</span></a></div></section>
- <section class="dk dmap"><h3>Lieux de la famille <a class="plk" href="#lieux">ouvrir</a></h3><div class="dmapb">${mapSVG(depAgg())}</div></section>
+ <section class="dk dmap"><h3>Lieux de toute la famille <a class="plk" href="#lieux">ouvrir</a></h3><div class="dmapb">${(()=>{const k=PF;PF='all';const h=mapSVG(depAgg());PF=k;return h})()}</div></section>
  <section class="dk deph"><h3>${E.some(e=>!e.k)?'Aujourd’hui dans la famille':'Cette semaine dans la famille'}</h3><div class="dl">${eph||'<p class="meta">Aucun anniversaire daté cette semaine.</p>'}</div></section>
  <section class="dk dcom"><h3>Commentaires${EDITOR()&&nw&&last?` <span class="b">${nw} nouveau${nw>1?'x':''}</span>`:''} ${COMMENTS.length?`<a class="plk" href="#commentaires">tous (${COMMENTS.length})</a>`:''}</h3><div class="dl">${cm||`<p class="meta">${CCFG?'Aucun commentaire pour l’instant : partagez un souvenir depuis une fiche.':REMOTE?'Chargement…':'Disponible sur le site familial.'}</p>`}</div></section>
  </div><div class="shbox" id="shbox" hidden></div>
