@@ -208,6 +208,12 @@ mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
 .lmpop{max-height:180px;overflow:auto;margin:4px 0;font-size:12.5px;line-height:1.45}.lmfb{padding:16px;font-size:14px;color:var(--mut)}
 .leaflet-container a{color:#2e6b4f}
 .tl2 .k-gkid .dot{background:#7fa9d6}.tl2 .k-sib .dot{background:#b98bc4}.tl2 .k-gkid .tl,.tl2 .k-sib .tl{font-weight:500}.tl2.und .ty{color:var(--mut)}
+.cm{border-top:1px solid var(--line);padding:10px 0}.cm:first-of-type{border-top:0}.cmh{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cmh b{color:var(--ink)}
+.cmev{background:var(--acc2);color:var(--acc);border-radius:6px;padding:0 6px}.cmt{white-space:pre-wrap;font-size:15px;margin-top:3px}
+.cmdel{margin-left:auto;border:0;background:none;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;min-height:28px}
+.cform{display:grid;gap:8px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}.cform textarea{height:auto;padding:10px 12px;margin:0;resize:vertical;font:inherit}.cform .filter{margin:0}
+.cbtn{border:1px solid var(--line);background:var(--bg);border-radius:14px;font-size:12px;padding:3px 10px;margin-top:4px;cursor:pointer;color:var(--acc)}
+.cbox{margin-top:6px;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px}.cmrec{margin:0 0 14px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -474,6 +480,7 @@ function route(){
  if(m=h.match(/^notes-(.+)$/))return viewNoteSearch(m[1]);
  if(REMOTE&&h==='publier')return viewPublish();
  if(h==='medias')return viewMedias();
+ if(h==='commentaires')return viewComments();
  if(REMOTE&&h==='nouveautes')return viewNews();
  if(h==='lieux')return viewPlaces();
  if(m=h.match(/^dep-([0-9AB]{2})$/))return viewDep(m[1]);
@@ -521,6 +528,7 @@ function personHTML(id){
   ${addrsOf(id).length?`<div class="ev"><b>Adresses</b><div class="chips">${addrsOf(id).map(A=>`<a class="chip" href="#adresse-${A.i}">${esc(addrLabel(A))}</a>`).join('')}</div></div>`:''}
   ${(()=>{const t=TODO.filter(x=>x.id===id);return t.length?`<div class="tdbox"><b>À vérifier (${t.length})</b>${t.slice(0,3).map(x=>`<div>${linkify(x.txt)}</div>`).join('')}${t.length>3?'<div><a class="plk" href="#averifier">Voir tout</a></div>':''}</div>`:''})()}
   ${mediaSection(id)}
+  ${commentSection(id)}
   <h2>Parents</h2>
   <div class="pl">${pm(pr.f,'Père inconnu')}${pm(pr.m,'Mère inconnue')}</div>
   ${un.length?`<h2>Unions et enfants</h2>`+un.map(u=>`<div class="uni">${pm(u.sp,'Conjoint inconnu')}<div class="uh">${u.f.marr?'Mariage '+esc(fdate(u.f.marr.date)):'Union'}${u.f.div?' · divorce':''} · ${u.f.ch.length} enfant${u.f.ch.length>1?'s':''}</div>${u.f.ch.length?`<div class="kids">${u.f.ch.map(c=>pm(c)).join('')}</div>`:''}</div>`).join(''):''}
@@ -750,14 +758,14 @@ const ghHead=()=>{const t=LS.get(ghKey('tok'),'');return t?{Authorization:'Beare
 async function remoteLoad(){
  let r;try{r=await fetch(GH.path+'?t='+Date.now(),{cache:'no-store'})}catch(e){return'offline'}
  if(!r.ok)return'none';const blob=await r.text();try{REMOTE_DATE=JSON.parse(blob).date}catch(e){return'none'}
- const pw=LS.get(ghKey('pw'),null);if(pw){try{const t=await decryptBlob(blob,pw);init(t);DB.put(t);loadMedia();return'ok'}catch(e){}}
+ const pw=LS.get(ghKey('pw'),null);if(pw){try{const t=await decryptBlob(blob,pw);init(t);DB.put(t);loadMedia();loadComments();return'ok'}catch(e){}}
  viewUnlock(blob);return'locked'}
 function viewUnlock(blob,msg){setNav('');
  app.innerHTML=`<div class="drop fade"><h1>Arbre protégé</h1><p>Entrez le mot de passe choisi lors de la publication. Il ne quitte pas cet appareil.</p>
  <form id="unl" class="form1"><input class="filter" type="password" id="upw" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>
  <label class="ck"><input type="checkbox" id="urem" checked> Se souvenir sur cet appareil</label>
  <button class="btn p" style="min-height:48px;width:100%">Ouvrir l’arbre</button>${msg?`<p style="color:var(--f)">${esc(msg)}</p>`:''}</form></div>`;
- $('#unl').onsubmit=async e=>{e.preventDefault();const pw=$('#upw').value;try{init(await decryptBlob(blob,pw));LS.set(ghKey('pw'),pw);if(!$('#urem').checked)addEventListener('pagehide',()=>{try{localStorage.removeItem('gedv:'+ghKey('pw'))}catch(e){}});loadMedia();toast('Arbre déverrouillé');go('accueil');route()}catch(err){viewUnlock(blob,'Mot de passe incorrect.')}}}
+ $('#unl').onsubmit=async e=>{e.preventDefault();const pw=$('#upw').value;try{init(await decryptBlob(blob,pw));loadComments();LS.set(ghKey('pw'),pw);if(!$('#urem').checked)addEventListener('pagehide',()=>{try{localStorage.removeItem('gedv:'+ghKey('pw'))}catch(e){}});loadMedia();toast('Arbre déverrouillé');go('accueil');route()}catch(err){viewUnlock(blob,'Mot de passe incorrect.')}}}
 function viewPublish(){setNav('');
  const tok=LS.get(ghKey('tok'),''),pw=LS.get(ghKey('pw'),'');
  app.innerHTML=`<div class="card fade" style="max-width:640px;margin:0 auto"><h1>Publier une nouvelle version</h1>
@@ -944,7 +952,9 @@ function viewLife(id){
  ${L.est&&SHOWH?`<p class="meta" style="font-size:13px">${L.b?'Date de décès inconnue':'Dates de naissance et de décès inconnues'} : contexte affiché jusqu’en ${L.end} environ (estimation).</p>`:''}
  ${!L.list.length?'<p class="muted">Aucune date connue pour cette personne.</p>':`<ol class="tl2">${L.list.map(e=>{const a=e.kind!=='self'||e.label!=='Naissance'?ageAt(L.b,e):null;
   const lbl=e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail||'');
-  return`<li class="k-${e.kind}"><span class="ty">${e.y}</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${e.reg?'<span class="rg">Région</span> ':''}${esc(e.label)}</div>${e.kind!=='hist'&&e.detail?`<div class="td">${lbl}</div>`:''}<div class="tm">${esc(fd(e))}${a&&e.label!=='Naissance'?` · ${e.kind==='hist'?'avait ':''}${esc(a)}`:''}</div></div></li>`}).join('')}</ol>`}
+  const ck=e.kind!=='hist'&&CCFG?e.label+'|'+(e.date||'')+'|'+(e.link||''):null,cc=ck?commentsOf(id,ck):[];
+  const cbx=ck?`<button class="cbtn" data-cev="${esc(ck)}">${cc.length?cc.length+' commentaire'+(cc.length>1?'s':''):'Commenter'}</button>${COPEN===ck?`<div class="cbox">${cc.map(c=>commentItem(c)).join('')}${commentForm(id,ck,e.label+' ('+(e.date?fdate(e.date):e.y)+')'+(e.detail&&e.kind!=='self'?' — '+e.detail:''))}</div>`:''}`:'';
+  return`<li class="k-${e.kind}"><span class="ty">${e.y}</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${e.reg?'<span class="rg">Région</span> ':''}${esc(e.label)}</div>${e.kind!=='hist'&&e.detail?`<div class="td">${lbl}</div>`:''}<div class="tm">${esc(fd(e))}${a&&e.label!=='Naissance'?` · ${e.kind==='hist'?'avait ':''}${esc(a)}`:''}</div>${cbx}</div></li>`}).join('')}</ol>`}
  ${L.und.length?`<h2>Sans date dans l’arbre (${L.und.length})</h2><ol class="tl2 und">${L.und.map(e=>`<li class="k-${e.kind}"><span class="ty">?</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${esc(e.label)}</div>${e.detail?`<div class="td">${e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail)}</div>`:''}<div class="tm">date inconnue — à compléter dans Geneanet</div></div></li>`).join('')}</ol>`:''}
  <p class="meta" style="font-size:12px;margin-top:14px">Événements familiaux tirés de l’arbre ; repères historiques nationaux, et régionaux selon les lieux de vie (Aveyron, Auvergne, Paris, Orléanais…).</p></div>`;
  document.title='Chronologie · '+name(p);
@@ -1301,6 +1311,59 @@ async function drawLifeMap(L){const box=$('#lmap');if(!box)return;
  if(miss.length)$('#lmmiss').textContent='Non placés sur la carte : '+[...new Set(miss)].join(', ');
  setTimeout(()=>LMAP&&LMAP.invalidateSize(),200)}
 
+/* ---------- commentaires de la famille ---------- */
+let CCFG=null,CKEY=null,CISSUE=null,COMMENTS=[],CLOADED=false,COPEN=null;
+const CTITLE='Commentaires de la famille (chiffrés)';
+const cHead=()=>({Accept:'application/vnd.github+json',Authorization:'Bearer '+CCFG.token});
+async function cKey(){if(CKEY)return CKEY;const pw=LS.get(ghKey('pw'),'');const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ CKEY=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub64(CCFG.csalt),iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return CKEY}
+async function cEnc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await cKey(),new TextEncoder().encode(JSON.stringify(o))));return'GVC1:'+b64(iv)+':'+b64(ct)}
+async function cDec(s){const m=String(s||'').trim().match(/^GVC1:([^:]+):(\S+)$/);if(!m)return null;try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(m[1])},await cKey(),ub64(m[2]))))}catch(e){return null}}
+const CAPI=p=>`https://api.github.com/repos/${GH.owner}/${GH.repo}/${p}`;
+async function loadComments(){if(!REMOTE)return;try{
+ const r=await fetch('commentaires.cfg.enc?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+ CCFG=JSON.parse(await decryptBlob(await r.text(),LS.get(ghKey('pw'),'')));
+ const is=await(await fetch(CAPI('issues?state=all&per_page=100'),{headers:cHead(),cache:'no-store'})).json();
+ const it=Array.isArray(is)&&is.find(x=>x.title===CTITLE&&!x.pull_request);CISSUE=it?it.number:null;
+ const all=[];if(CISSUE){for(let pg=1;pg<30;pg++){const L=await(await fetch(CAPI(`issues/${CISSUE}/comments?per_page=100&page=${pg}`),{headers:cHead(),cache:'no-store'})).json();if(!Array.isArray(L)||!L.length)break;all.push(...L);if(L.length<100)break}}
+ COMMENTS=(await Promise.all(all.map(async c=>{const o=await cDec(c.body);return o?{...o,gid:c.id}:null}))).filter(Boolean);
+ CLOADED=true;if(D&&/^#?(p-|vie-|accueil|commentaires|$)/.test(location.hash||'#'))route()}catch(e){console.log('comments',e)}}
+const cOwner=c=>{if(I(c.pid)&&pkey(I(c.pid))===c.pkey)return c.pid;if(!mediaOwner.m||mediaOwner.d!==D){mediaOwner.d=D;mediaOwner.m=new Map(Object.values(D.I).map(p=>[pkey(p),p.id]))}return mediaOwner.m.get(c.pkey)||(I(c.pid)?c.pid:null)};
+const commentsOf=(id,ev)=>COMMENTS.filter(c=>cOwner(c)===id&&(ev===undefined||(c.ev||'')===ev)).sort((a,b)=>a.date.localeCompare(b.date));
+const myC=()=>new Set(LS.get(ghKey('myc'),[]));
+function author(){if(EDITOR())return name(I(OWNER));const a=LS.get(ghKey('author'),'');if(a)return a;if(!LS.get('welcome:'+GH.owner+'/'+GH.repo,true)&&I(ROOT))return name(I(ROOT));return''}
+const cDate=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+function commentItem(c,showWho){const mine=myC().has(c.gid)||EDITOR();return`<div class="cm"><div class="cmh"><b>${esc(c.author||'Anonyme')}</b> · ${esc(cDate(c.date))}${c.evLabel?` · <span class="cmev">${esc(c.evLabel)}</span>`:''}${showWho&&I(cOwner(c))?` · <a class="plk" href="#p-${esc(cOwner(c))}">${esc(name(I(cOwner(c))))}</a>`:''}${mine?`<button class="cmdel" data-cdel="${c.gid}" aria-label="Supprimer">Supprimer</button>`:''}</div><div class="cmt">${linkify(c.text)}</div></div>`}
+function commentForm(pid,ev,evLabel,events){const a=author();
+ return`<form class="cform" data-cpid="${esc(pid)}"><textarea class="filter" name="t" rows="3" placeholder="Un souvenir, une précision, une piste de recherche…" required maxlength="4000"></textarea>
+ <div class="uprow">${events?`<select class="filter" name="ev" aria-label="À propos de"><option value="">À propos de : toute la fiche</option>${events.map(e=>`<option value="${esc(e.k)}" data-l="${esc(e.l)}"${e.k===ev?' selected':''}>${esc(e.l)}</option>`).join('')}</select>`:`<input type="hidden" name="ev" value="${esc(ev||'')}" data-l="${esc(evLabel||'')}">`}
+ <input class="filter" name="a" value="${esc(a)}" placeholder="Votre prénom et nom" required aria-label="Votre nom"></div>
+ <button class="btn p">Publier le commentaire</button><span class="meta cmsg"></span></form>`}
+function personEvents(p){const L=[],fe=(l,e)=>{if(e)L.push({k:l+'|'+(e.date||''),l:l+(e.date?' ('+fdate(e.date)+')':'')})};
+ fe('Naissance',p.birt);fe('Baptême',p.bapm);for(const u of unions(p))fe('Mariage'+(u.sp&&I(u.sp)?' avec '+name(I(u.sp)):''),u.f.marr||{date:''});fe('Décès',p.deat);fe('Inhumation',p.buri);
+ p.occu.forEach(o=>L.push({k:'Profession|'+o,l:'Profession : '+o}));return L}
+function commentSection(id){if(!REMOTE||!CCFG)return EDITOR()&&REMOTE?`<h2>Commentaires de la famille</h2><p class="meta" style="font-size:14px">Non activés : il manque le jeton « commentaires » (voir le guide).</p>`:'';
+ const cs=commentsOf(id);return`<h2 id="cmts">Commentaires et observations${cs.length?' ('+cs.length+')':''}</h2>${cs.map(c=>commentItem(c)).join('')||'<p class="meta" style="font-size:14px">Aucun commentaire pour l’instant. Partagez un souvenir ou une information !</p>'}${commentForm(id,'','',personEvents(I(id)))}`}
+async function postComment(form){const msg=form.querySelector('.cmsg'),btn=form.querySelector('button');const pid=form.dataset.cpid,p=I(pid);
+ const t=form.t.value.trim(),a=form.a.value.trim();if(!t||!a)return;const evEl=form.ev,sel=evEl.tagName==='SELECT'?evEl.selectedOptions[0]:evEl;
+ btn.disabled=true;msg.textContent='Envoi…';
+ try{LS.set(ghKey('author'),a);
+  if(!CISSUE){const r=await fetch(CAPI('issues'),{method:'POST',headers:{...cHead(),'Content-Type':'application/json'},body:JSON.stringify({title:CTITLE,body:'Commentaires chiffrés de l’application « arbre-genealogique ». Ne pas modifier.'})});if(!r.ok)throw new Error('GitHub refuse la création ('+r.status+')');CISSUE=(await r.json()).number}
+  const o={v:1,pid,pkey:pkey(p),ev:evEl.value||'',evLabel:evEl.value?(sel.dataset.l||''):'',author:a,text:t,date:new Date().toISOString()};
+  const r=await fetch(CAPI(`issues/${CISSUE}/comments`),{method:'POST',headers:{...cHead(),'Content-Type':'application/json'},body:JSON.stringify({body:await cEnc(o)})});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'Le jeton des commentaires est refusé : prévenez l’administrateur.':'Erreur GitHub '+r.status);
+  const j=await r.json();COMMENTS.push({...o,gid:j.id});const s=myC();s.add(j.id);LS.set(ghKey('myc'),[...s]);toast('Commentaire publié');route()}
+ catch(err){msg.textContent=err.message||String(err);btn.disabled=false}}
+app.addEventListener('submit',e=>{const f=e.target.closest('.cform');if(!f)return;e.preventDefault();postComment(f)});
+app.addEventListener('click',async e=>{const d=e.target.closest('[data-cdel]');if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Confirmer';return}
+  const gid=+d.dataset.cdel;try{const r=await fetch(CAPI('issues/comments/'+gid),{method:'DELETE',headers:cHead()});if(!r.ok&&r.status!==404)throw new Error('Erreur '+r.status);COMMENTS=COMMENTS.filter(c=>c.gid!==gid);toast('Commentaire supprimé');route()}catch(err){toast(err.message)}return}
+ const t=e.target.closest('[data-cev]');if(t){const k=t.dataset.cev;COPEN=COPEN===k?null:k;route()}});
+function recentCommentsHTML(n){if(!CCFG||!COMMENTS.length)return'';const L=[...COMMENTS].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,n),last=LS.get(ghKey('cseen'),''),nw=COMMENTS.filter(c=>c.date>last).length;
+ return`<div class="card cmrec"><h2 style="margin-top:0">Derniers commentaires de la famille${EDITOR()&&nw&&last?` <span class="b">${nw} nouveau${nw>1?'x':''}</span>`:''}</h2>${L.map(c=>commentItem(c,true)).join('')}<a class="plk" href="#commentaires">Tous les commentaires (${COMMENTS.length})</a></div>`}
+function viewComments(){setNav('');const L=[...COMMENTS].sort((a,b)=>b.date.localeCompare(a.date));if(EDITOR())LS.set(ghKey('cseen'),new Date().toISOString());
+ app.innerHTML=`<div class="mini fade"><div><div class="serif">Commentaires de la famille</div><div class="meta">${L.length} commentaire${L.length>1?'s':''} · du plus récent au plus ancien</div></div></div><div class="card">${L.map(c=>commentItem(c,true)).join('')||'<p class="muted">Aucun commentaire pour l’instant.</p>'}</div>
+ ${EDITOR()?'<p class="meta" style="font-size:13px">Les commentaires ne modifient pas l’arbre : reportez dans Geneanet ce qui se vérifie.</p>':''}`;document.title='Commentaires · Arbre'}
+
 /* ---------- vue : manques ---------- */
 function viewMissing(){
  setNav('manques');const byG=new Map();let maxG=0;
@@ -1322,6 +1385,7 @@ function viewHome(){
   <div class="mini"><div><div class="serif">${I(OWNER)&&I(OWNER).sur?'Arbre de la famille '+esc(I(OWNER).sur):'Arbre '+esc(D.base||'')}</div><div class="meta">Recherchez une personne avec la barre en haut.</div></div><div class="acts" style="margin:0">${REMOTE?`${EDITOR()?`<button class="btn p" id="share">Partager avec la famille</button><a class="btn" href="#publier">Publier une version</a>`:''}<a class="btn" href="#lien">Quel lien entre nous ?</a><a class="btn" href="#nouveautes">Quoi de neuf ?</a><a class="btn" href="#medias">Photos et documents${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a>`:'<a class="btn" href="#lien">Quel lien entre nous ?</a><button class="btn" id="chg">Changer de fichier</button>'}</div></div>${REMOTE&&REMOTE_DATE?`<p class="meta" style="margin:-4px 0 0;font-size:14px">Version publiée le ${esc(new Date(REMOTE_DATE).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))} sur GitHub (${esc(GH.owner)}/${esc(GH.repo)})</p>`:''}
   ${WELCOME&&!EDITOR()?`<div class="card wel"><div class="serif" style="font-size:22px;font-weight:700">Bienvenue dans l’arbre de la famille</div><p>Pour voir vos propres liens de parenté (grands-parents, cousins…), cherchez votre nom dans la barre en haut, ouvrez votre fiche et touchez <b>« C’est moi »</b>. Si vous n’êtes pas dans l’arbre, cherchez votre parent le plus proche.</p><div class="acts"><button class="btn p" id="welq">Me chercher</button><a class="btn" href="#arbre-${esc(ROOT)}">Explorer l’arbre</a></div></div>`:''}
   <div class="shbox" id="shbox" hidden></div>
+  ${recentCommentsHTML(3)}
   ${ephemerisHTML()}
   <div class="stats"><div class="stat"><b>${Object.keys(D.I).length}</b><span>individus</span></div><div class="stat"><b>${Object.keys(D.F).length}</b><span>familles</span></div><div class="stat"><b>${surnames().length}</b><span>patronymes</span></div><div class="stat"><b>${gens}</b><span>générations d’ascendants</span></div><div class="stat"><b>${years.length?Math.min(...years):'–'}</b><span>naissance la plus ancienne</span></div></div>
   <div class="home">
