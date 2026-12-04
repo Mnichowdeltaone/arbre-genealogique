@@ -207,6 +207,7 @@ mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
 .lmk.fam{border-color:#d9a21b}.legend i.lmk{border-radius:50%;background:#fff}.lmk.sm{display:inline-block;width:14px;height:14px;border-width:3px;vertical-align:-2px;margin-right:5px;box-shadow:none}
 .lmpop{max-height:180px;overflow:auto;margin:4px 0;font-size:12.5px;line-height:1.45}.lmfb{padding:16px;font-size:14px;color:var(--mut)}
 .leaflet-container a{color:#2e6b4f}
+.tl2 .k-gkid .dot{background:#7fa9d6}.tl2 .k-sib .dot{background:#b98bc4}.tl2 .k-gkid .tl,.tl2 .k-sib .tl{font-weight:500}.tl2.und .ty{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
 .star{font-size:20px;line-height:1}
@@ -895,7 +896,7 @@ function ageAt(b,e){if(!b||!e)return null;let a=e.y-b.y;if(b.m&&e.m&&(e.m<b.m||(
  const sure=b.m&&e.m&&!b.ap&&!e.ap;return(sure?'':'~')+(a===0?'moins d’un an':a+' an'+(a>1?'s':''))}
 let SHOWH=LS.get('hist',true);
 function lifeEvents(id){
- const p=I(id),out=[],places=[],add=(dt,label,detail,kind,link,place)=>{const v=ymd(dt);const o={...(v||{}),date:dt,label,detail,kind,link,place};if(place)places.push(o);if(v)out.push(o)};
+ const p=I(id),out=[],places=[],und=[],add=(dt,label,detail,kind,link,place)=>{const v=ymd(dt);const o={...(v||{}),date:dt,label,detail,kind,link,place};if(place)places.push(o);if(v)out.push(o);else und.push(o)};
  const pl=e=>e&&e.place?e.place.short+(e.place.dep?' ('+e.place.dep+')':''):'';
  const gw=(s,m,f)=>s==='F'?f:m;
  if(p.birt)add(p.birt.date,'Naissance',pl(p.birt),'self',null,p.birt.place);
@@ -904,12 +905,20 @@ function lifeEvents(id){
  const pr=parents(p);
  for(const[q,l]of[[pr.f,'Décès du père'],[pr.m,'Décès de la mère']])if(q&&I(q)&&I(q).deat)add(I(q).deat.date,l,name(I(q)),'fam',q,I(q).deat.place);
  for(const u of unions(p)){const sp=u.sp&&I(u.sp);
-  if(u.f.marr)add(u.f.marr.date,'Mariage',(sp?'avec '+name(sp):'')+(pl(u.f.marr)?' · '+pl(u.f.marr):''),'self',u.sp,u.f.marr.place);
+  if(u.f.marr)add(u.f.marr.date,'Mariage',(sp?'avec '+name(sp):'')+(pl(u.f.marr)?' · '+pl(u.f.marr):''),'self',u.sp,u.f.marr.place);else if(sp)add('','Union',`avec ${name(sp)}`,'self',u.sp);
   if(sp&&sp.deat)add(sp.deat.date,gw(sp.sex,'Décès de l’époux','Décès de l’épouse'),name(sp),'fam',u.sp,sp.deat.place);
   for(const c of u.f.ch){const k=I(c);if(!k)continue;
    if(k.birt||k.bapm)add((k.birt||k.bapm).date,gw(k.sex,'Naissance d’un fils','Naissance d’une fille'),name(k),'kid',c,(k.birt||k.bapm).place);
    if(k.deat)add(k.deat.date,gw(k.sex,'Décès d’un fils','Décès d’une fille'),name(k),'fam',c,k.deat.place);
-   if(k.fams)for(const fid of k.fams){const f=D.F[fid];if(f.marr){const s2=I(f.h===c?f.w:f.h);add(f.marr.date,gw(k.sex,'Mariage d’un fils','Mariage d’une fille'),name(k)+(s2?' avec '+name(s2):''),'kid',c,f.marr.place)}}}}
+   if(k.fams)for(const fid of k.fams){const f=D.F[fid],s2=I(f.h===c?f.w:f.h);
+    if(f.marr)add(f.marr.date,gw(k.sex,'Mariage d’un fils','Mariage d’une fille'),name(k)+(s2?' avec '+name(s2):'')+(pl(f.marr)?' · '+pl(f.marr):''),'kid',c,f.marr.place);
+    else if(s2)add('',gw(k.sex,'Union d’un fils','Union d’une fille'),name(k)+' avec '+name(s2),'kid',c);
+    for(const g of f.ch){const gk=I(g);if(!gk)continue;const ge=gk.birt||gk.bapm;
+     add(ge?ge.date:'',gw(gk.sex,'Naissance d’un petit-fils','Naissance d’une petite-fille'),name(gk)+' (enfant de '+first(k)+')','gkid',g,ge&&ge.place);
+     for(const fid2 of gk.fams)for(const gg of D.F[fid2].ch){const g3=I(gg);if(!g3)continue;const e3=g3.birt||g3.bapm;if(e3)add(e3.date,gw(g3.sex,'Naissance d’un arrière-petit-fils','Naissance d’une arrière-petite-fille'),name(g3)+' (enfant de '+first(gk)+')','gkid',gg,e3.place)}}}}}
+ for(const sb of siblings(p)){const q=I(sb);if(!q)continue;const qe=q.birt||q.bapm;
+  if(qe)add(qe.date,gw(q.sex,'Naissance d’un frère','Naissance d’une sœur'),name(q),'sib',sb,qe.place);
+  if(q.deat)add(q.deat.date,gw(q.sex,'Décès d’un frère','Décès d’une sœur'),name(q),'sib',sb,q.deat.place)}
  if(p.deat)add(p.deat.date,'Décès',pl(p.deat),'self',null,p.deat.place);
  if(p.buri)add(p.buri.date,'Inhumation',pl(p.buri),'self',null,p.buri.place);
  const b=ymd(p.birt&&p.birt.date)||ymd(p.bapm&&p.bapm.date),dd=ymd(p.deat&&p.deat.date)||ymd(p.buri&&p.buri.date);
@@ -918,12 +927,13 @@ function lifeEvents(id){
  const selfY=out.filter(e=>e.kind==='self').map(e=>e.y);
  const start=eb!=null?eb:(own.length?Math.min(...own):null);let end,est=false;
  if(dd)end=dd.y;else if(b&&now-b.y<=105&&!p.deat)end=now;else if(start!=null){end=Math.max(start+70,...selfY);est=true}
- const res=out.filter(e=>end==null||e.kind==='self'||e.y<=end+(dd?1:0));
+ const res=out.filter(e=>(end==null||e.kind==='self'||e.y<end||(e.y===end&&!(dd&&dd.m&&e.m&&(e.m>dd.m||(e.m===dd.m&&dd.d&&e.d&&e.d>dd.d)))))&&!(e.kind==='sib'&&b&&/^Naissance/.test(e.label)&&(e.y<b.y||(e.y===b.y&&e.m&&b.m&&e.m<b.m))));
+ const undl=und.filter(e=>e.kind!=='gkid'||true);
  if(SHOWH&&start!=null){for(const[y,m,d,l]of HIST)if(y>=start&&y<=end&&!(b&&y===b.y&&m&&b.m&&m<b.m))res.push({y,m,d,label:l,kind:'hist'});
   const deps=personDeps(id);if(!deps.size){const q=parents(p);for(const x of[q.f,q.m])if(x&&I(x))personDeps(x).forEach(v=>deps.add(v))}
   for(const[y,m,d,l,dd]of HISTR)if(y>=start&&y<=end&&dd.some(v=>deps.has(v))&&!(b&&y===b.y&&m&&b.m&&m<b.m))res.push({y,m,d,label:l,kind:'hist',reg:true})}
  res.sort((a,c)=>a.y-c.y||(a.m||13)-(c.m||13)||(a.d||32)-(c.d||32)||(a.kind==='hist')-(c.kind==='hist'));
- return{list:res,b,est,end,start,places}}
+ return{list:res,b,est,end,start,places,und:undl}}
 function viewLife(id){
  visit(id);setNav('');const p=I(id),L=lifeEvents(id);
  const fd=e=>e.kind==='hist'?(e.d?(e.d===1?'1er':e.d)+' ':'')+(e.m?MFR[e.m]+' ':'')+e.y:fdate(e.date);
@@ -935,6 +945,7 @@ function viewLife(id){
  ${!L.list.length?'<p class="muted">Aucune date connue pour cette personne.</p>':`<ol class="tl2">${L.list.map(e=>{const a=e.kind!=='self'||e.label!=='Naissance'?ageAt(L.b,e):null;
   const lbl=e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail||'');
   return`<li class="k-${e.kind}"><span class="ty">${e.y}</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${e.reg?'<span class="rg">Région</span> ':''}${esc(e.label)}</div>${e.kind!=='hist'&&e.detail?`<div class="td">${lbl}</div>`:''}<div class="tm">${esc(fd(e))}${a&&e.label!=='Naissance'?` · ${e.kind==='hist'?'avait ':''}${esc(a)}`:''}</div></div></li>`}).join('')}</ol>`}
+ ${L.und.length?`<h2>Sans date dans l’arbre (${L.und.length})</h2><ol class="tl2 und">${L.und.map(e=>`<li class="k-${e.kind}"><span class="ty">?</span><span class="dot" aria-hidden="true"></span><div class="tc"><div class="tl">${esc(e.label)}</div>${e.detail?`<div class="td">${e.link&&I(e.link)?`<a href="#vie-${esc(e.link)}" class="plk">${esc(e.detail)}</a>`:esc(e.detail)}</div>`:''}<div class="tm">date inconnue — à compléter dans Geneanet</div></div></li>`).join('')}</ol>`:''}
  <p class="meta" style="font-size:12px;margin-top:14px">Événements familiaux tirés de l’arbre ; repères historiques nationaux, et régionaux selon les lieux de vie (Aveyron, Auvergne, Paris, Orléanais…).</p></div>`;
  document.title='Chronologie · '+name(p);
  drawLifeMap(L);
