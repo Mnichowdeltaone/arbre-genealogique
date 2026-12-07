@@ -1,4 +1,4 @@
-# Arbre généalogique
+# Memoria — arbre généalogique familial
 
 Visionneuse d'arbre généalogique (export GEDCOM de Geneanet), pour mobile et ordinateur.
 
