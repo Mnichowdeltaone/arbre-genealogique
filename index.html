@@ -1357,21 +1357,10 @@ function viewChecks(){setNav('manques');const C=checks(),f=LS.get('chk-lvl','all
  document.title='Contrôles · Lignées'}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(b){LS.set('chk-lvl',b.dataset.chk);route()}});
 /* ---------- Plan de recherche (administrateur) ----------
- Le plan est chiffré par une clé publique (ECDH P-256 + HKDF + AES-GCM) : il peut être publié sans le mot de passe de l'arbre.
- plan.pub.json = clé publique ; plan.key.enc = clé privée chiffrée avec le mot de passe de l'arbre ; plan.enc = plan chiffré. */
-const PLANALG={name:'ECDH',namedCurve:'P-256'};
-async function planAesKey(privJwk,epkJwk,salt){const priv=await crypto.subtle.importKey('jwk',{...privJwk,key_ops:['deriveBits']},PLANALG,false,['deriveBits']);
- const pub=await crypto.subtle.importKey('jwk',epkJwk,PLANALG,false,[]);const bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},priv,256);
- const hk=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt,info:new TextEncoder().encode('plan-recherche')},hk,{name:'AES-GCM',length:256},false,['decrypt'])}
-async function planDecrypt(json,privJwk){const o=JSON.parse(json);const k=await planAesKey(privJwk,o.epk,ub64(o.salt));
- const pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},k,ub64(o.data)));
- return{date:o.date,text:new TextDecoder().decode(o.gzip?await pipeBytes(pt,new DecompressionStream('gzip')):pt)}}
-async function planActivate(){const pw=LS.get(ghKey('pw'),'');
- const kp=await crypto.subtle.generateKey(PLANALG,true,['deriveBits']);
- const priv=await crypto.subtle.exportKey('jwk',kp.privateKey),pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
- await ghWrite('plan.key.enc',btoa(await encryptText(JSON.stringify(priv),pw,0)),'Plan de recherche : clé privée (chiffrée)',await ghSha('plan.key.enc'));
- await ghWrite('plan.pub.json',btoa(JSON.stringify({v:1,alg:'ECDH-P256-HKDF-AESGCM',date:new Date().toISOString(),key:{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y}},null,1)),'Plan de recherche : clé publique',await ghSha('plan.pub.json'))}
+ plan.enc = plan chiffré (même format que l'arbre : PBKDF2 + AES-GCM, gzip) avec un « code administrateur »
+ distinct du mot de passe de l'arbre. Le code est saisi une fois et gardé sur l'appareil. */
+const PLANK='plan-code:'+GH.owner+'/'+GH.repo;
+const ADMIN=()=>REMOTE&&!!LS.get(PLANK,'');
 function mdInline(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a class="plk" href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a class="plk" href="$2" target="_blank" rel="noopener">$2</a>')}
 function mdToHtml(md){const L=String(md).replace(/\r/g,'').split('\n');let out='',para=[],list=null,inSec=false;
  const flushP=()=>{if(para.length){out+=`<p>${mdInline(para.join(' '))}</p>`;para=[]}};
@@ -1392,23 +1381,25 @@ function mdToHtml(md){const L=String(md).replace(/\r/g,'').split('\n');let out='
   flushL();para.push(l.trim())}
  flush();if(inSec)out+='</details>';return out}
 async function viewPlan(){setNav('manques');
- const head=`${researchTabs('plan')}<div class="mini fade"><div><div class="serif">Plan de recherche</div><div class="meta" id="plm">Réservé à l’administrateur</div></div></div>`;
- if(!REMOTE||!EDITOR()){app.innerHTML=head+`<div class="card"><p>Le plan de recherche est réservé à l’administrateur de l’arbre (appareil où le jeton GitHub est enregistré).</p></div>`;return}
- app.innerHTML=head+`<div class="card" id="plb"><p class="meta">Chargement…</p></div>`;const box=$('#plb');
- try{const rp=await fetch('plan.pub.json?t='+Date.now(),{cache:'no-store'});
-  if(!rp.ok){box.innerHTML=`<p>Le plan de recherche n’est pas encore activé sur ce site.</p><p class="meta">L’activation crée une paire de clés : la clé publique permet à Claude de publier le plan chiffré sans connaître votre mot de passe ; la clé privée est chiffrée avec le mot de passe de l’arbre. Le plan n’apparaît que sur les appareils de l’administrateur.</p><div class="acts"><button class="btn p" id="plact" style="min-height:44px">Activer le plan de recherche</button></div><p class="meta" id="plmsg"></p>`;
-   $('#plact').onclick=async()=>{const msg=$('#plmsg');if(needCreds()){msg.textContent='Enregistrez d’abord le mot de passe et le jeton via « Publier une version ».';return}
-    msg.textContent='Création des clés…';try{await planActivate();msg.textContent='Activé. Le plan apparaîtra ici dès que Claude l’aura publié (après la prochaine séance de recherche).';$('#plact').remove()}catch(e){msg.textContent=e.message||'Échec de l’activation.'}};return}
-  const rk=await fetch('plan.key.enc?t='+Date.now(),{cache:'no-store'});if(!rk.ok)throw new Error('Clé privée introuvable sur le site.');
-  let priv;try{priv=JSON.parse(await decryptBlob(await rk.text(),LS.get(ghKey('pw'),'')))}catch(e){throw new Error('Impossible d’ouvrir la clé du plan avec le mot de passe enregistré sur cet appareil.')}
-  const r=await fetch('plan.enc?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok){box.innerHTML='<p>Le plan est activé, mais Claude ne l’a pas encore publié.</p>';return}
-  const P=await planDecrypt(await r.text(),priv);const hide=LS.get('plan-hideok',false);
-  $('#plm').textContent='Mis à jour le '+new Date(P.date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+' · tenu par Claude';
-  box.outerHTML=`<label class="ck"><input type="checkbox" id="plh"${hide?' checked':''}> Masquer les tâches terminées (✅)</label><div class="plan${hide?' hideok':''}" id="plb">${mdToHtml(P.text)}</div>`;
-  $('#plh').onchange=e=>{LS.set('plan-hideok',e.target.checked);$('#plb').classList.toggle('hideok',e.target.checked)}
+ const head=`${researchTabs('plan')}<div class="mini fade"><div><div class="serif">Plan de recherche</div><div class="meta" id="plm">Réservé à l’administrateur · tenu par Claude</div></div></div>`;
+ if(!REMOTE){app.innerHTML=head+'<div class="card"><p>Le plan de recherche n’est disponible que sur le site familial.</p></div>';return}
+ app.innerHTML=head+`<div class="card" id="plb"><p class="meta">Chargement…</p></div>`;let box=$('#plb');
+ try{const r=await fetch('plan.enc?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok){box.innerHTML='<p>Claude n’a pas encore publié le plan de recherche.</p>';return}
+  const blob=await r.text();
+  const ask=(err)=>{box.innerHTML=`<p>Entrez le <b>code administrateur</b> que Claude vous a donné. Il sera retenu sur cet appareil : vous n’aurez plus à le saisir.</p><form id="plf" class="acts" style="flex-wrap:wrap;gap:8px"><input id="plc" type="password" autocomplete="off" placeholder="Code administrateur" style="min-height:44px;flex:1;min-width:220px"><button class="btn p" style="min-height:44px">Ouvrir le plan</button></form><p class="meta" id="plmsg">${err||''}</p>`;
+   $('#plf').onsubmit=async e=>{e.preventDefault();const c=$('#plc').value.trim();if(!c)return;$('#plmsg').textContent='Ouverture…';
+    try{const t=await decryptBlob(blob,c);LS.set(PLANK,c);show(t)}catch(x){$('#plmsg').textContent='Code incorrect.'}};$('#plc').focus()};
+  const show=(text)=>{const o=JSON.parse(blob),hide=LS.get('plan-hideok',false);
+   $('#plm').textContent='Mis à jour le '+new Date(o.date).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})+' · tenu par Claude';
+   box.outerHTML=`<div class="acts" style="justify-content:space-between;flex-wrap:wrap"><label class="ck"><input type="checkbox" id="plh"${hide?' checked':''}> Masquer les tâches terminées (✅)</label><button class="btn" id="plx" style="min-height:30px;font-size:12px">Oublier le code sur cet appareil</button></div><div class="plan${hide?' hideok':''}" id="plb">${mdToHtml(text)}</div>`;box=$('#plb');
+   $('#plh').onchange=e=>{LS.set('plan-hideok',e.target.checked);$('#plb').classList.toggle('hideok',e.target.checked)};
+   $('#plx').onclick=()=>{try{localStorage.removeItem('gedv:'+PLANK)}catch(e){}LS.set(PLANK,'');toast('Code oublié sur cet appareil');route()}};
+  const code=LS.get(PLANK,'');
+  if(!code)return ask();
+  try{show(await decryptBlob(blob,code))}catch(e){LS.set(PLANK,'');ask('Le code enregistré ne correspond plus : saisissez le nouveau code.')}
  }catch(e){box.innerHTML=`<p>${esc(e.message||'Erreur de chargement du plan.')}</p>`}}
-function researchTabs(cur){const nC=checks().filter(c=>c.lvl!=='info').length;return`<div class="seg2 rtabs">${[['manques','Ancêtres à compléter','miss'],['averifier',`À vérifier (${TODO.length})`,'todo'],['controles',`Contrôles (${nC})`,'chk'],...(REMOTE&&EDITOR()?[['plan','Plan de recherche','plan']]:[])].map(([h,l,k])=>`<a class="btn ${cur===k?'on':''}" href="#${h}">${l}</a>`).join('')}</div>`}
+function researchTabs(cur){const nC=checks().filter(c=>c.lvl!=='info').length;return`<div class="seg2 rtabs">${[['manques','Ancêtres à compléter','miss'],['averifier',`À vérifier (${TODO.length})`,'todo'],['controles',`Contrôles (${nC})`,'chk'],...(REMOTE&&(EDITOR()||ADMIN())?[['plan','Plan de recherche','plan']]:[])].map(([h,l,k])=>`<a class="btn ${cur===k?'on':''}" href="#${h}">${l}</a>`).join('')}</div>`}
 
 /* ---------- carte des lieux de vie (chronologie) ---------- */
 let LEAF=null;
@@ -1626,7 +1617,7 @@ function viewHome(){
  const welcome=WELCOME&&!EDITOR();
  app.innerHTML=`<div class="dash fade">
  <section class="dk dtop"><div class="dtl">${LOGO}<div><div class="dname">Lignées <span>· Famille ${esc(fam)}</span></div><div class="meta dsub">${welcome?'Bienvenue ! Cherchez votre nom puis touchez « C’est moi » pour voir vos liens de parenté.':`Vue depuis <a class="plk" href="#p-${esc(ROOT)}">${esc(name(I(ROOT)))}</a>${REMOTE&&REMOTE_DATE?` · version du ${esc(new Date(REMOTE_DATE).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}`:''}`}</div></div></div>
-  <div class="dacts">${welcome?'<button class="btn p" id="welq">Me chercher</button>':''}<a class="btn${welcome?'':' p'}" href="#arbre-${esc(ROOT)}">Éventail</a><a class="btn" href="#vie-${esc(ROOT)}">Chronologie</a><a class="btn" href="#lien">Quel lien ?</a>${REMOTE?`<a class="btn" href="#medias">Photos${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a><a class="btn" href="#nouveautes">Quoi de neuf</a>`:''}${EDITOR()&&REMOTE?'<button class="btn" id="share">Partager</button><a class="btn" href="#publier">Publier</a><a class="btn" href="#plan">Plan de recherche</a>':''}${!REMOTE?'<button class="btn" id="chg">Changer de fichier</button>':''}</div></section>
+  <div class="dacts">${welcome?'<button class="btn p" id="welq">Me chercher</button>':''}<a class="btn${welcome?'':' p'}" href="#arbre-${esc(ROOT)}">Éventail</a><a class="btn" href="#vie-${esc(ROOT)}">Chronologie</a><a class="btn" href="#lien">Quel lien ?</a>${REMOTE?`<a class="btn" href="#medias">Photos${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a><a class="btn" href="#nouveautes">Quoi de neuf</a>`:''}${EDITOR()&&REMOTE?'<button class="btn" id="share">Partager</button><a class="btn" href="#publier">Publier</a>':''}${REMOTE&&(EDITOR()||ADMIN())?'<a class="btn" href="#plan">Plan de recherche</a>':''}${!REMOTE?'<button class="btn" id="chg">Changer de fichier</button>':''}</div></section>
  <section class="dk dkpi"><h3>L’arbre en chiffres</h3><div class="kg">${kpi.map(([n,l,h])=>`<a class="kt" href="${esc(h)}"><b>${n}</b><span>${l}</span></a>`).join('')}</div>
   ${rec.length||fv.length?`<h3 class="dh2">${fv.length?'Favoris':'Consultés récemment'}</h3><div class="dchips">${(fv.length?fv:rec).slice(0,5).map(x=>`<a class="chip" href="#p-${esc(x)}">${esc(first(I(x)))} ${esc(I(x).sur)}</a>`).join('')}</div>`:''}</section>
  <section class="dk dcomp"><h3>Complétude des ancêtres <a class="plk" href="#manques">détail</a></h3><div class="cgs">${bars.join('')}</div>
@@ -1635,7 +1626,7 @@ function viewHome(){
  <section class="dk deph"><h3>${E.some(e=>!e.k)?'Aujourd’hui dans la famille':'Cette semaine dans la famille'}</h3><div class="dl">${eph||'<p class="meta">Aucun anniversaire daté cette semaine.</p>'}</div></section>
  <section class="dk dcom"><h3>Commentaires${EDITOR()&&nw&&last?` <span class="b">${nw} nouveau${nw>1?'x':''}</span>`:''} ${COMMENTS.length?`<a class="plk" href="#commentaires">tous (${COMMENTS.length})</a>`:''}</h3><div class="dl">${cm||`<p class="meta">${CCFG?'Aucun commentaire pour l’instant : partagez un souvenir depuis une fiche.':REMOTE?'Chargement…':'Disponible sur le site familial.'}</p>`}</div></section>
  </div><div class="shbox" id="shbox" hidden></div>
- <p class="meta dfoot">${REMOTE?(EDITOR()?'Arbre chiffré sur GitHub ; mot de passe et jeton restent sur cet appareil. <button class="btn" id="forget" style="min-height:30px;font-size:12px">Oublier mot de passe et jeton</button>':'Consultation familiale · <a class="plk" href="#publier" style="opacity:.6">Administration</a>'):'Fichier lu sur cet appareil, envoyé nulle part.'}</p>`;
+ <p class="meta dfoot">${REMOTE?(EDITOR()?'Arbre chiffré sur GitHub ; mot de passe et jeton restent sur cet appareil. <button class="btn" id="forget" style="min-height:30px;font-size:12px">Oublier mot de passe et jeton</button>':'Consultation familiale · <a class="plk" href="#publier" style="opacity:.6">Administration</a> · <a class="plk" href="#plan" style="opacity:.6">Plan de recherche</a>'):'Fichier lu sur cet appareil, envoyé nulle part.'}</p>`;
  document.title='Lignées · Famille '+fam;
  if($('#chg'))$('#chg').onclick=()=>$('#file').click();
  if($('#welq'))$('#welq').onclick=()=>{$('#q').focus();window.scrollTo(0,0)};
