@@ -19,6 +19,19 @@
 --card:light-dark(#f6f6f4,#1c2024);--line:light-dark(#e3e3df,#2c3238);--acc:light-dark(#2e6b4f,#7cc4a0);
 --acc2:light-dark(#e6f0ea,#1d2f27);--m:light-dark(#2f5f8f,#8fb8e3);--f:light-dark(#a3426a,#e59ab9);
 --miss:light-dark(#f2f1ed,#1e2226);--missl:light-dark(#d5d2ca,#3a4047)}
+.stg{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;margin-top:6px}
+.stg .card h2{margin-top:0}.stg .card .sn{font-size:12.5px;color:var(--mut);margin:6px 0 0;line-height:1.4}
+.skg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.skg .kt small{font-size:11.5px;color:var(--mut);line-height:1.3}
+.svb{width:100%;height:auto;display:block;overflow:visible}.svb text{font-size:11px;fill:var(--mut);font-variant-numeric:tabular-nums}
+.svb .gl{stroke:var(--line);stroke-width:1}.svb .ax{stroke:var(--missl);stroke-width:1}.svb .hit{fill:transparent;cursor:default}.svb .hit:hover{fill:var(--acc2);fill-opacity:.55}
+.slg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mut);margin:0 0 6px}.slg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.hbs{display:grid;gap:2px}.hb{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:13.5px;padding:3px 0;border-radius:6px;color:inherit}
+a.hb:hover{background:var(--acc2)}.hb .l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb .t{height:9px;background:var(--miss);border-radius:5px;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:0 4px 4px 0}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.stip{position:fixed;z-index:60;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:7px 10px;font-size:12.5px;line-height:1.45;display:none;max-width:260px}
+.stip.on{display:block}.stip b{display:block;margin-bottom:2px}.stip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.sdl{margin:0;padding:0;list-style:none}.sdl li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.sdl li:last-child{border:0}.sdl .v{color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -537,8 +550,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sw'))$('#res'
 
 /* ---------- navigation ---------- */
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
-const ICON={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',arbre:'<path d="M12 21v-8"/><path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 4v9M7 6l5 7 5-7"/>',desc:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/>',noms:'<path d="M4 6h16M4 12h10M4 18h13"/>',lieux:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',manques:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
-function navHTML(cur){const f=FOCUS||ROOT;const items=[['accueil','Accueil','accueil'],['arbre-'+f,'Éventail','arbre'],['desc-'+f,'Descendance','desc'],['noms','Noms','noms'],['lieux','Lieux','lieux'],['manques','Manques','manques']];
+const ICON={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',arbre:'<path d="M12 21v-8"/><path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 4v9M7 6l5 7 5-7"/>',desc:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/>',noms:'<path d="M4 6h16M4 12h10M4 18h13"/>',lieux:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',stats:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',manques:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
+function navHTML(cur){const f=FOCUS||ROOT;const items=[['accueil','Accueil','accueil'],['arbre-'+f,'Éventail','arbre'],['desc-'+f,'Descendance','desc'],['noms','Noms','noms'],['lieux','Lieux','lieux'],['stats','Stats','stats'],['manques','Manques','manques']];
  return items.map(([h,l,k])=>`<a href="#${esc(h)}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`).join('')}
 function refBar(){const b=$('#refbar');if(!D||ROOT===OWNER||!I(OWNER)||!EDITOR()){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span>Lignées vues depuis <b>${esc(name(I(ROOT)))}</b></span><button class="btn" data-root="${esc(OWNER)}">Revenir à ${esc(name(I(OWNER)))}</button>`}
 function setNav(k){refBar();const h=D?navHTML(k):'';$('#ntop').innerHTML=h.replace(/<svg.*?<\/svg>/g,'');$('#nbot').innerHTML=h}
@@ -568,6 +581,7 @@ function route(){
  if(h==='medias')return viewMedias();
  if(h==='commentaires')return viewComments();
  if(REMOTE&&h==='nouveautes')return viewNews();
+ if(h==='stats')return viewStats();
  if(h==='lieux')return viewPlaces();
  if(m=h.match(/^dep-([0-9AB]{2})$/))return viewDep(m[1]);
  if(m=h.match(/^lieu-(\d+)$/)){if(PSUR&&lastPlace!==m[1])PSUR=null;lastPlace=m[1];return viewPlace(+m[1])}
@@ -1495,6 +1509,7 @@ function viewComments(){setNav('');const L=[...COMMENTS].sort((a,b)=>b.date.loca
 
 /* ---------- info-bulles didactiques ---------- */
 const TIPS=[
+ [/^#stats$/,'Statistiques : longévité, âge au mariage, taille des familles, saisons, prénoms, métiers et qualité des données, calculées sur l’arbre.'],
  [/^#accueil$/,'Retour au tableau de bord : chiffres clés, complétude, carte des lieux, anniversaires et commentaires.'],
  [/^#p-/,'Ouvre la fiche de la personne : dates, lieux, parents, unions, enfants, notes, photos et commentaires.'],
  [/^#arbre-/,'Éventail des ancêtres : chaque anneau est une génération ; touchez un ancêtre pour recentrer l’éventail sur lui.'],
@@ -1530,7 +1545,7 @@ function tipFor(el){if(el.dataset.tip)return el.dataset.tip;
  if(ds.hist!=null)return'Affiche ou masque les grands événements historiques (nationaux et régionaux) dans la chronologie.';
  if(ds.g!=null)return`Afficher ${ds.g} générations dans l’éventail.`;
  if(ds.reset!=null)return'Recentrer l’éventail et annuler le zoom.';
- if(ds.pf!=null)return'Filtrer les lieux selon la lignée.';
+ if(ds.pf!=null)return location.hash==='#stats'?'Calculer les statistiques sur cette partie de la famille.':'Filtrer les lieux selon la lignée.';
  if(ds.all!=null)return ds.all==='1'?'Déplier toutes les branches de la descendance.':'Replier toutes les branches.';
  if(ds.swap!=null)return'Inverser les deux personnes comparées.';
  if(ds.cev!=null)return'Lire ou ajouter un commentaire sur cet événement précis.';
@@ -1596,6 +1611,118 @@ function viewMissing(){
  <div class="card"><h2 style="margin-top:0">Complétude par génération</h2>${rows.join('')}</div><div class="rows" style="margin-top:6px">${list}</div>`;
  document.title='À compléter · Memoria';
 }
+
+/* ---------- vue : statistiques ---------- */
+const ROM=c=>['','Ier','IIe','IIIe','IVe','Ve','VIe','VIIe','VIIIe','IXe','Xe','XIe','XIIe','XIIIe','XIVe','XVe','XVIe','XVIIe','XVIIIe','XIXe','XXe','XXIe'][c]||c+'e';
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const f1=v=>v==null?'–':(Math.round(v*10)/10).toLocaleString('fr-FR');
+function exactAge(b,e){if(!b||!e||b.ap||e.ap)return null;let a=e.y-b.y;if(b.m&&e.m&&(e.m<b.m||(e.m===b.m&&b.d&&e.d&&e.d<b.d)))a--;return a>=0&&a<=112?a:null}
+function niceMax(v){if(v<=0)return 1;const p=10**Math.floor(Math.log10(v)),r=v/p;return(r<=1?1:r<=2?2:r<=5?5:10)*p}
+function rbar(x,y,w,h,r){r=Math.min(r,w/2,h);if(h<=0)return'';return`M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`}
+/* graphique en barres verticales : groupées ou empilées, avec survol */
+function vbars(cats,series,o={}){
+ const W=420,H=o.h||200,ml=30,mr=6,mt=8,mb=24,pw=W-ml-mr,ph=H-mt-mb,n=cats.length,k=series.length;
+ const tot=cats.map((_,i)=>o.stack?series.reduce((a,s)=>a+(s.vals[i]||0),0):Math.max(...series.map(s=>s.vals[i]||0)));
+ const top0=Math.max(0,...tot),stp=niceMax(top0/4||1),mx=stp*Math.max(1,Math.ceil(top0/stp-1e-9)),nt=Math.round(mx/stp),Y=v=>mt+ph-(v/mx)*ph,gw=pw/n,fmt=o.fmt||(v=>Math.round(v).toLocaleString('fr-FR'));
+ let g='';for(let t=0;t<=nt;t++){const v=stp*t,y=Y(v).toFixed(1);g+=`<line class="${t?'gl':'ax'}" x1="${ml}" x2="${W-mr}" y1="${y}" y2="${y}"/><text x="${ml-6}" y="${(+y+4).toFixed(1)}" text-anchor="end">${fmt(v)}</text>`}
+ const step=n>12?Math.ceil(n/6):n>8?2:1;let b='',hit='';
+ cats.forEach((c,i)=>{const x0=ml+i*gw;
+  if(o.stack){const bw=Math.min(34,gw*.72),x=x0+(gw-bw)/2;let acc=0;const segs=series.map(s=>s.vals[i]||0);const top=segs.reduce((m,v,j)=>v>0?j:m,-1);
+   segs.forEach((v,j)=>{if(v<=0)return;const y1=Y(acc+v),y0=Y(acc),h=y0-y1-(j<top?2:0);b+=j===top?`<path d="${rbar(x,y1,bw,h,4)}" fill="${series[j].c}"/>`:`<rect x="${x}" y="${y1+(j<top?0:0)}" width="${bw}" height="${Math.max(0,h)}" fill="${series[j].c}"/>`;acc+=v})}
+  else{const inner=Math.min(k*30,gw*.78),bw=(inner-(k-1)*2)/k,x=x0+(gw-inner)/2;series.forEach((s,j)=>{const v=s.vals[i];if(!v)return;b+=`<path d="${rbar(x+j*(bw+2),Y(v),bw,Y(0)-Y(v),4)}" fill="${s.c}"/>`})}
+  if(i%step===0)b+=`<text x="${(x0+gw/2).toFixed(1)}" y="${H-7}" text-anchor="middle">${esc(c)}</text>`;
+  const tip=[esc(o.lab?o.lab(c,i):c),...series.map(s=>`<i style="background:${s.c}"></i>${esc(s.n)} : ${s.vals[i]==null?'–':esc(fmt(s.vals[i]))}${o.unit?' '+esc(o.unit):''}`)];
+  if(o.stack&&k>1)tip.push('Total : '+esc(fmt(tot[i]))+(o.unit?' '+esc(o.unit):''));
+  if(o.extra&&o.extra[i])tip.push(esc(o.extra[i]));
+  hit+=`<rect class="hit" x="${x0.toFixed(1)}" y="${mt}" width="${gw.toFixed(1)}" height="${ph}" rx="4" data-st="${esc(tip.join('|'))}"/>`});
+ const lg=k>1?`<div class="slg">${series.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}</span>`).join('')}</div>`:'';
+ return lg+`<svg class="svb" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||'')}">${g}${hit}<g style="pointer-events:none">${b}</g></svg>`}
+/* barres horizontales classées */
+function hbars(rows,c,unit){const mx=Math.max(1,...rows.map(r=>r[1]));return`<div class="hbs">${rows.map(([l,v,h,sub])=>{const inner=`<span class="l" title="${esc(l)}${sub?' · '+esc(sub):''}">${esc(l)}</span><span class="t"><i style="width:${(100*v/mx).toFixed(1)}%;background:${c}"></i></span><span class="v">${v.toLocaleString('fr-FR')}${unit||''}</span>`;return h?`<a class="hb" href="${esc(h)}">${inner}</a>`:`<div class="hb">${inner}</div>`}).join('')||'<p class="meta">Pas de données pour ce filtre.</p>'}</div>`}
+function statData(){
+ const P=Object.values(D.I).filter(p=>passes(p.id)),bD=p=>ymd(p.birt&&p.birt.date)||ymd(p.bapm&&p.bapm.date),dD=p=>ymd(p.deat&&p.deat.date)||ymd(p.buri&&p.buri.date);
+ const R={P,n:P.length,men:P.filter(p=>p.sex==='M').length,wom:P.filter(p=>p.sex==='F').length};
+ // longévité
+ const life=[];for(const p of P){const a=exactAge(bD(p),dD(p));if(a!=null)life.push({p,a,c:Math.floor((p.by-1)/100)+1})}
+ R.life=life;R.lifeAvg=avg(life.map(x=>x.a));R.lifeAd=avg(life.filter(x=>x.a>=15).map(x=>x.a));
+ R.doyens=[...life].sort((a,b)=>b.a-a.a).slice(0,5);
+ const cents=[...new Set(life.map(x=>x.c))].filter(c=>c>=16).sort((a,b)=>a-b);
+ R.lifeC={cats:cents.map(c=>ROM(c)),m:cents.map(c=>avg(life.filter(x=>x.c===c&&x.p.sex==='M').map(x=>x.a))),f:cents.map(c=>avg(life.filter(x=>x.c===c&&x.p.sex==='F').map(x=>x.a))),n:cents.map(c=>life.filter(x=>x.c===c).length)};
+ const bins=['0-9','10-19','20-29','30-39','40-49','50-59','60-69','70-79','80-89','90+'];
+ R.deathH={cats:bins,m:bins.map((_,i)=>life.filter(x=>x.p.sex==='M'&&Math.min(9,Math.floor(x.a/10))===i).length),f:bins.map((_,i)=>life.filter(x=>x.p.sex==='F'&&Math.min(9,Math.floor(x.a/10))===i).length)};
+ R.child5=life.filter(x=>x.a<5).length;
+ // âge au premier mariage
+ const marr=[];for(const p of P){const b=bD(p);if(!b)continue;let best=null;for(const fid of p.fams){const m=ymd(D.F[fid].marr&&D.F[fid].marr.date);if(m&&!m.ap&&(!best||m.y<best.y||(m.y===best.y&&m.m<best.m)))best=m}const a=exactAge(b,best);if(a!=null&&a>=13&&a<=80)marr.push({p,a,c:Math.floor((best.y-1)/100)+1})}
+ R.marrM=avg(marr.filter(x=>x.p.sex==='M').map(x=>x.a));R.marrF=avg(marr.filter(x=>x.p.sex==='F').map(x=>x.a));R.marrN=marr.length;
+ const mc=[...new Set(marr.map(x=>x.c))].filter(c=>c>=16).sort((a,b)=>a-b);
+ R.marrC={cats:mc.map(c=>ROM(c)),m:mc.map(c=>avg(marr.filter(x=>x.c===c&&x.p.sex==='M').map(x=>x.a))),f:mc.map(c=>avg(marr.filter(x=>x.c===c&&x.p.sex==='F').map(x=>x.a))),n:mc.map(c=>marr.filter(x=>x.c===c).length)};
+ // familles
+ const fams=Object.values(D.F).filter(f=>(f.h&&passes(f.h))||(f.w&&passes(f.w)));
+ const fz=fams.map(f=>{const y=yr(f.marr&&f.marr.date)??Math.min(...f.ch.map(c=>I(c)&&I(c).by).filter(Boolean),9999);return{f,n:f.ch.length,c:y<9999?Math.floor((y-1)/100)+1:null}});
+ R.famN=fams.length;R.kidsAvg=avg(fz.filter(x=>x.n>0).map(x=>x.n));R.kidsMax=fz.reduce((m,x)=>x.n>(m?m.n:0)?x:m,null);
+ const kc=[...new Set(fz.filter(x=>x.c&&x.n>0).map(x=>x.c))].filter(c=>c>=16).sort((a,b)=>a-b);
+ R.kidsC={cats:kc.map(c=>ROM(c)),v:kc.map(c=>avg(fz.filter(x=>x.c===c&&x.n>0).map(x=>x.n))),n:kc.map(c=>fz.filter(x=>x.c===c&&x.n>0).length)};
+ R.kidsH={cats:['1','2','3','4','5','6','7','8','9','10+'],v:[1,2,3,4,5,6,7,8,9,10].map(k=>fz.filter(x=>k===10?x.n>=10:x.n===k).length)};
+ // intervalle entre générations (lignée directe)
+ const gi={m:[],f:[]};for(const[id]of ANC){const p=I(id),pr=parents(p),cb=bD(p);for(const[q,k]of[[pr.f,'m'],[pr.m,'f']]){if(!q||!I(q)||!passes(q))continue;const a=exactAge(bD(I(q)),cb);if(a!=null&&a>=13&&a<=70)gi[k].push(a)}}
+ R.genM=avg(gi.m);R.genF=avg(gi.f);R.gen=avg([...gi.m,...gi.f]);
+ // naissances par quart de siècle
+ const ys=P.map(p=>p.by).filter(Boolean),y0=Math.floor(Math.min(...ys,2000)/25)*25,y1=Math.floor(Math.max(...ys,1900)/25)*25,qs=[];for(let y=y0;y<=y1;y+=25)qs.push(y);
+ R.birthQ={cats:qs.map(String),lab:qs.map(y=>`${y}–${y+24}`),dir:qs.map(y=>P.filter(p=>p.by>=y&&p.by<y+25&&ANC.has(p.id)).length),oth:qs.map(y=>P.filter(p=>p.by>=y&&p.by<y+25&&!ANC.has(p.id)).length)};
+ // saisons
+ const bm=Array(13).fill(0),mm=Array(13).fill(0);for(const p of P){const b=ymd(p.birt&&p.birt.date);if(b&&b.m&&!b.ap)bm[b.m]++}
+ for(const f of fams){const m=ymd(f.marr&&f.marr.date);if(m&&m.m&&!m.ap)mm[m.m]++}
+ const sb=bm.reduce((a,b)=>a+b,0),sm=mm.reduce((a,b)=>a+b,0);
+ R.season={cats:MFR.slice(1).map(x=>x.replace('.','')),b:bm.slice(1).map(v=>sb?100*v/sb:0),m:mm.slice(1).map(v=>sm?100*v/sm:0),bn:bm.slice(1),mn:mm.slice(1),sb,sm};
+ // patronymes, prénoms, métiers, lieux
+ const SN=surnames(),sIdx=new Map(SN.map((o,i)=>[o.s,i])),cnt=(arr)=>{const m=new Map();for(const k of arr)if(k)m.set(k,(m.get(k)||0)+1);return[...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])))};
+ R.sur=cnt(P.map(p=>p.sur)).slice(0,10).map(([s,v])=>[s,v,sIdx.has(s)?'#nom-'+sIdx.get(s):null]);
+ const fn=p=>{const g=(p.given||'').split(/[\s-]+/)[0];return g&&g!=='?'?g:null};
+ R.preM=cnt(P.filter(p=>p.sex==='M').map(fn)).slice(0,8);R.preF=cnt(P.filter(p=>p.sex==='F').map(fn)).slice(0,8);
+ const ocN=o=>{let t=o.trim().replace(/\s+/g,' ').replace(/[.;,]+$/,'');if(!t)return null;t=t.replace(/\s*\([^)]*\)/g,'').trim();if(!t)return null;t=t.toLowerCase();return t.charAt(0).toUpperCase()+t.slice(1)};
+ R.occ=cnt(P.flatMap(p=>[...new Set(p.occu.flatMap(o=>o.split(/\s*[,;\/]\s*|\s+puis\s+/i)).map(ocN))])).slice(0,10);
+ R.occN=P.filter(p=>p.occu.length).length;
+ const bp=P.map(p=>p.birt&&p.birt.place).filter(Boolean);
+ R.bplace=cnt(bp.map(pl=>pl.k!=null?pl.k:null)).slice(0,10).map(([k,v])=>[PLACES[k].name+(PLACES[k].dep&&DEPS[PLACES[k].dep]?' ('+PLACES[k].dep+')':''),v,'#lieu-'+k]);
+ R.bdep=cnt(bp.map(pl=>pl.k!=null?(PLACES[pl.k].dep||'@'+PLACES[pl.k].country):null)).slice(0,10).map(([k,v])=>k[0]==='@'?[k.slice(1),v,null]:[DEPS[k]?DEPS[k][0]:k,v,'#dep-'+k]);
+ // qualité
+ const now=new Date().getFullYear(),old=P.filter(p=>p.by&&p.by<now-100);
+ const pc=(a,f)=>a.length?Math.round(100*a.filter(f).length/a.length):0;
+ R.q=[['Date de naissance',pc(P,p=>p.by)],['Lieu de naissance',pc(P,p=>(p.birt&&p.birt.place)||(p.bapm&&p.bapm.place))],['Décès (nés il y a 100 ans et +)',pc(old,p=>p.dy)],['Profession',pc(P,p=>p.occu.length)],['Fiche sourcée',pc(P,p=>p.srcs.length)],['Parents connus',pc(P,p=>{const r=parents(p);return r.f&&I(r.f)&&r.m&&I(r.m)})]];
+ return R}
+function viewStats(){
+ setNav('stats');const R=statData(),M='var(--m)',F='var(--f)',A='var(--acc)',O='hsl(28 72% 54%)',G='var(--missl)';
+ const yrs=v=>v==null?'–':f1(v)+' ans';
+ const kpi=[[yrs(R.lifeAvg),'durée de vie moyenne',`${R.life.length} vies datées · ${yrs(R.lifeAd)} pour ceux qui ont passé 15 ans`],
+  [`${yrs(R.marrM)} / ${yrs(R.marrF)}`,'âge au 1er mariage (H / F)',`${R.marrN} mariages datés`],
+  [f1(R.kidsAvg),'enfants par couple',`moyenne des ${R.famN} couples ayant au moins un enfant connu`],
+  [yrs(R.gen),'écart entre générations',`âge moyen d’un ancêtre direct à la naissance de son enfant (pères ${yrs(R.genM)}, mères ${yrs(R.genF)})`],
+  [R.n.toLocaleString('fr-FR'),'personnes',`${R.men} hommes · ${R.wom} femmes`],
+  [R.doyens[0]?yrs(R.doyens[0].a):'–','plus longue vie',R.doyens[0]?name(R.doyens[0].p):'']];
+ app.innerHTML=`<div class="mini fade"><div><div class="serif">Statistiques de la famille</div><div class="meta">Calculées sur les fiches de l’arbre · survolez ou touchez un graphique pour lire les valeurs</div></div></div>${fltHTML()}
+ <div class="skg">${kpi.map(([v,l,s])=>`<div class="kt"><b>${esc(v)}</b><span>${esc(l)}</span><small>${esc(s)}</small></div>`).join('')}</div>
+ <div class="stg">
+ <div class="card"><h2>Naissances par quart de siècle</h2>${vbars(R.birthQ.cats,[{n:'Ancêtres directs',c:A,vals:R.birthQ.dir},{n:'Autres membres',c:G,vals:R.birthQ.oth}],{stack:1,title:'Naissances par quart de siècle',lab:(c,i)=>R.birthQ.lab[i],unit:'naissances'})}<p class="sn">Montre jusqu’où remonte chaque partie de l’arbre et les périodes les mieux documentées.</p></div>
+ <div class="card"><h2>Durée de vie moyenne selon le siècle de naissance</h2>${vbars(R.lifeC.cats,[{n:'Hommes',c:M,vals:R.lifeC.m},{n:'Femmes',c:F,vals:R.lifeC.f}],{title:'Durée de vie moyenne',unit:'ans',fmt:v=>f1(v),extra:R.lifeC.n.map(n=>n+' vies datées')})}<p class="sn">Les décès d’enfants comptent dans la moyenne : ${R.child5} enfant${R.child5>1?'s':''} mort${R.child5>1?'s':''} avant 5 ans dans l’arbre. Seules les dates exactes sont prises en compte.</p></div>
+ <div class="card"><h2>Âge au décès</h2>${vbars(R.deathH.cats,[{n:'Hommes',c:M,vals:R.deathH.m},{n:'Femmes',c:F,vals:R.deathH.f}],{stack:1,title:'Âge au décès',lab:c=>c+' ans',unit:'personnes'})}<p class="sn">Le pic de la petite enfance reflète la mortalité infantile d’avant le XXe siècle.</p></div>
+ <div class="card"><h2>Âge au premier mariage selon le siècle</h2>${vbars(R.marrC.cats,[{n:'Hommes',c:M,vals:R.marrC.m},{n:'Femmes',c:F,vals:R.marrC.f}],{title:'Âge au premier mariage',unit:'ans',fmt:v=>f1(v),extra:R.marrC.n.map(n=>n+' mariages')})}<p class="sn">Siècle du mariage ; dates de naissance et de mariage exactes uniquement.</p></div>
+ <div class="card"><h2>Enfants par couple</h2>${vbars(R.kidsH.cats,[{n:'Couples',c:A,vals:R.kidsH.v}],{title:'Nombre d’enfants par couple',lab:c=>c+' enfant'+(c==='1'?'':'s'),unit:'couples'})}<p class="sn">Enfants connus dans l’arbre (souvent moins que la réalité pour les branches collatérales).${R.kidsMax&&R.kidsMax.n>1?` Famille la plus nombreuse : ${R.kidsMax.n} enfants (${esc([R.kidsMax.f.h,R.kidsMax.f.w].filter(I).map(x=>name(I(x))).join(' × '))}).`:''}</p></div>
+ <div class="card"><h2>Taille moyenne des fratries selon le siècle</h2>${vbars(R.kidsC.cats,[{n:'Enfants par couple',c:A,vals:R.kidsC.v}],{title:'Taille des fratries',unit:'enfants',fmt:v=>f1(v),extra:R.kidsC.n.map(n=>n+' couples')})}<p class="sn">Siècle du mariage, ou de la première naissance si le mariage n’est pas daté.</p></div>
+ <div class="card"><h2>Saisons : naissances et mariages par mois</h2>${vbars(R.season.cats,[{n:'Naissances',c:A,vals:R.season.b},{n:'Mariages',c:O,vals:R.season.m}],{title:'Saisonnalité',unit:'%',fmt:v=>f1(v),lab:(c,i)=>MFR[i+1]+` · ${R.season.bn[i]} naiss., ${R.season.mn[i]} mariages`})}<p class="sn">En % de chaque total (${R.season.sb} naissances, ${R.season.sm} mariages au mois connu). Autrefois, on se mariait peu pendant le Carême (mars) et l’Avent (décembre), et beaucoup après les travaux des champs.</p></div>
+ <div class="card"><h2>Patronymes les plus présents</h2>${hbars(R.sur,A)}</div>
+ <div class="card"><h2>Prénoms les plus donnés</h2><div class="slg"><span><i style="background:${M}"></i>Garçons</span></div>${hbars(R.preM,M)}<div class="slg" style="margin-top:12px"><span><i style="background:${F}"></i>Filles</span></div>${hbars(R.preF,F)}<p class="sn">Premier prénom de l’état civil.</p></div>
+ <div class="card"><h2>Métiers</h2>${hbars(R.occ,A)}<p class="sn">${R.occN} personnes ont au moins une profession renseignée.</p></div>
+ <div class="card"><h2>Lieux de naissance</h2>${hbars(R.bplace,A)}<h2 style="margin-top:16px">Départements de naissance</h2>${hbars(R.bdep,A)}</div>
+ <div class="card"><h2>Qualité des données</h2>${hbars(R.q.map(([l,v])=>[l,v]),A,' %')}<p class="sn">Part des fiches renseignées : ce qui reste à chercher en priorité. Voir aussi <a class="plk" href="#manques">Manques</a> et <a class="plk" href="#controles">Contrôles</a>.</p></div>
+ <div class="card"><h2>Les plus longues vies</h2><ul class="sdl">${R.doyens.map(x=>`<li><a class="plk" href="#p-${esc(x.p.id)}">${esc(name(x.p))}</a><span class="v">${x.a} ans · ${esc(years(x.p))}</span></li>`).join('')||'<li class="meta">Aucune vie datée.</li>'}</ul></div>
+ </div>`;
+ document.title='Statistiques · Memoria'}
+{const t=document.createElement('div');t.className='stip';document.body.appendChild(t);
+ const show=(el,x,y)=>{const p=el.dataset.st.split('|');t.innerHTML='<b>'+p[0]+'</b>'+p.slice(1).join('<br>');t.classList.add('on');const w=t.offsetWidth,h=t.offsetHeight;t.style.left=Math.max(8,Math.min(innerWidth-w-8,x+14))+'px';t.style.top=(y-h-12<8?y+16:y-h-12)+'px'};
+ const hide=()=>t.classList.remove('on');
+ document.addEventListener('pointermove',e=>{const el=e.target.closest&&e.target.closest('[data-st]');if(el)show(el,e.clientX,e.clientY);else hide()});
+ document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('[data-st]');if(el)show(el,e.clientX,e.clientY);else hide()});
+ addEventListener('scroll',hide,{passive:true});addEventListener('hashchange',hide)}
 
 /* ---------- vue : accueil ---------- */
 function viewHome(){
