@@ -311,10 +311,38 @@ mark{background:#ffe7a3;color:inherit;border-radius:3px;padding:0 1px}
  nav.bot{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
  nav.bot a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:10.5px;border-radius:10px;letter-spacing:-.01em}
  nav.bot svg{width:22px;height:22px}
+ nav.bot a{min-width:0;font-size:9.5px;letter-spacing:-.02em}
+ nav.bot a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  main{padding-bottom:90px}
  .fanwrap svg{height:min(64vh,560px)}
  .ev{grid-template-columns:84px minmax(0,1fr)}
 }
+.chrw{display:grid;grid-template-columns:230px minmax(0,1fr);gap:16px;align-items:start}
+.chtoc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;padding:12px;max-height:calc(100vh - 100px);overflow:auto}
+.chtoc .chtt{font-weight:600;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:0 6px 6px}
+.chtoc a{white-space:normal;overflow-wrap:anywhere;font-size:13.5px;line-height:1.3;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none}
+.chtoc a:hover,.chtoc a.on{background:var(--bg)}
+.chtoc .chtip{font-size:12px;margin:8px 6px 0}
+.chr{padding:22px 26px;max-width:820px}
+.chr h1{font-size:28px;margin:0 0 6px}
+.chr .chs{scroll-margin-top:80px;border-top:1px solid var(--line);margin-top:22px;padding-top:6px}
+.chr .chs h2{color:inherit;font-size:21px;margin:12px 0 8px;line-height:1.25}
+.chr p,.chr li{font-size:16px;line-height:1.65}
+.chr ul{padding-left:22px}
+.chr .tw{overflow-x:auto;margin:10px 0}
+.chr table{border-collapse:collapse;width:100%;font-size:14px}
+.chr th,.chr td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.chr th{font-weight:600;color:var(--mut)}
+a.chl{color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:3px}
+a.chl:hover{color:var(--acc)}
+.chpers{margin:14px 0 6px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.chpers .chip,.chbox .chip{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:inherit;background:var(--card)}
+.chpl{font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.chpers .chip .muted{font-size:12px}
+.chtop{display:inline-block;font-size:13px;margin:6px 0 2px}
+.chbox{margin:12px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--bg)}
+.chbox b{display:block;font-size:14px;margin-bottom:6px}
+@media (max-width:820px){.chrw{grid-template-columns:1fr}.chtoc{position:static;max-height:none}.chr{padding:16px}.chr p,.chr li{font-size:15.5px}}
 .plan h3.pl1{font-family:inherit;font-size:20px;margin:6px 0 4px}
 .plan details.psec{border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:12px 0;background:var(--card)}
 .plan details.psec>summary{cursor:pointer;font-weight:600;font-size:16px;padding:10px 0;list-style:revert}
@@ -570,11 +598,11 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sw'))$('#res'
 
 /* ---------- navigation ---------- */
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
-const ICON={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',arbre:'<path d="M12 21v-8"/><path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 4v9M7 6l5 7 5-7"/>',desc:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/>',noms:'<path d="M4 6h16M4 12h10M4 18h13"/>',lieux:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',stats:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',manques:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
-function navHTML(cur){const f=FOCUS||ROOT;const items=[['accueil','Accueil','accueil'],['arbre-'+f,'Éventail','arbre'],['desc-'+f,'Descendance','desc'],['noms','Noms','noms'],['lieux','Lieux','lieux'],['stats','Stats','stats'],['manques','Manques','manques']];
+const ICON={accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',arbre:'<path d="M12 21v-8"/><path d="M3 13a9 9 0 0 1 18 0z"/><path d="M12 4v9M7 6l5 7 5-7"/>',desc:'<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M12 7.5v4M6 15.5v-4h12v4"/>',noms:'<path d="M4 6h16M4 12h10M4 18h13"/>',lieux:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',chron:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',stats:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V6M17 16v-8"/>',manques:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>'};
+function navHTML(cur){const f=FOCUS||ROOT;const items=[['accueil','Accueil','accueil'],['arbre-'+f,'Éventail','arbre'],['desc-'+f,'Descendance','desc'],['noms','Noms','noms'],['lieux','Lieux','lieux'],['chronique','Chronique','chron'],['stats','Stats','stats'],['manques','Manques','manques']];
  return items.map(([h,l,k])=>`<a href="#${esc(h)}" class="${cur===k?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`).join('')}
 function refBar(){const b=$('#refbar');if(!D||ROOT===OWNER||!I(OWNER)||!EDITOR()){b.hidden=true;return}b.hidden=false;b.innerHTML=`<span>Lignées vues depuis <b>${esc(name(I(ROOT)))}</b></span><button class="btn" data-root="${esc(OWNER)}">Revenir à ${esc(name(I(OWNER)))}</button>`}
-function setNav(k){refBar();const h=D?navHTML(k):'';$('#ntop').innerHTML=h.replace(/<svg.*?<\/svg>/g,'');$('#nbot').innerHTML=h}
+function setNav(k){refBar();const h=D?navHTML(k):'';$('#ntop').innerHTML=h.replace(/<svg.*?<\/svg>/g,'');$('#nbot').innerHTML=h.replace('<span>Descendance</span>','<span>Descend.</span>')}
 let lastView='',lastPlace=null;
 function route(){
  const h=decodeURIComponent(location.hash.slice(1))||'accueil';
@@ -596,6 +624,8 @@ function route(){
  if(h==='averifier')return viewTodo();
  if(h==='controles')return viewChecks();
  if(h==='plan')return viewPlan();
+ if(h==='chronique')return viewChronicle(0);
+ if(m=h.match(/^chronique-(\d+)$/))return viewChronicle(+m[1]);
  if(m=h.match(/^notes-(.+)$/))return viewNoteSearch(m[1]);
  if(REMOTE&&h==='publier')return viewPublish();
  if(h==='medias')return viewMedias();
@@ -647,6 +677,7 @@ function personHTML(id){
   ${!p.birt&&!p.deat&&!p.bapm&&!p.occu.length?'<div class="muted">Aucun événement renseigné.</div>':''}
   ${addrsOf(id).length?`<div class="ev"><b>Adresses</b><div class="chips">${addrsOf(id).map(A=>`<a class="chip" href="#adresse-${A.i}">${esc(addrLabel(A))}</a>`).join('')}</div></div>`:''}
   ${(()=>{const t=TODO.filter(x=>x.id===id);return t.length?`<div class="tdbox"><b>À vérifier (${t.length})</b>${t.slice(0,3).map(x=>`<div>${linkify(x.txt)}</div>`).join('')}${t.length>3?'<div><a class="plk" href="#averifier">Voir tout</a></div>':''}</div>`:''})()}
+  ${chrSection(id)}
   ${mediaSection(id)}
   ${commentSection(id)}
   <h2>Parents</h2>
@@ -878,14 +909,14 @@ const ghHead=()=>{const t=LS.get(ghKey('tok'),'');return t?{Authorization:'Beare
 async function remoteLoad(){
  let r;try{r=await fetch(GH.path+'?t='+Date.now(),{cache:'no-store'})}catch(e){return'offline'}
  if(!r.ok)return'none';const blob=await r.text();try{REMOTE_DATE=JSON.parse(blob).date}catch(e){return'none'}
- const pw=LS.get(ghKey('pw'),null);if(pw){try{const t=await decryptBlob(blob,pw);init(t);DB.put(t);loadMedia();loadComments();return'ok'}catch(e){}}
+ const pw=LS.get(ghKey('pw'),null);if(pw){try{const t=await decryptBlob(blob,pw);init(t);DB.put(t);loadMedia();loadComments();loadChronicle();return'ok'}catch(e){}}
  viewUnlock(blob);return'locked'}
 function viewUnlock(blob,msg){setNav('');
  app.innerHTML=`<div class="drop fade"><h1>Arbre protégé</h1><p>Entrez le mot de passe choisi lors de la publication. Il ne quitte pas cet appareil.</p>
  <form id="unl" class="form1"><input class="filter" type="password" id="upw" autocomplete="current-password" placeholder="Mot de passe" aria-label="Mot de passe" required>
  <label class="ck"><input type="checkbox" id="urem" checked> Se souvenir sur cet appareil</label>
  <button class="btn p" style="min-height:48px;width:100%">Ouvrir l’arbre</button>${msg?`<p style="color:var(--f)">${esc(msg)}</p>`:''}</form></div>`;
- $('#unl').onsubmit=async e=>{e.preventDefault();const pw=$('#upw').value;try{init(await decryptBlob(blob,pw));loadComments();LS.set(ghKey('pw'),pw);if(!$('#urem').checked)addEventListener('pagehide',()=>{try{localStorage.removeItem('gedv:'+ghKey('pw'))}catch(e){}});loadMedia();toast('Arbre déverrouillé');go('accueil');route()}catch(err){viewUnlock(blob,'Mot de passe incorrect.')}}}
+ $('#unl').onsubmit=async e=>{e.preventDefault();const pw=$('#upw').value;try{init(await decryptBlob(blob,pw));loadComments();loadChronicle();LS.set(ghKey('pw'),pw);if(!$('#urem').checked)addEventListener('pagehide',()=>{try{localStorage.removeItem('gedv:'+ghKey('pw'))}catch(e){}});loadMedia();toast('Arbre déverrouillé');go('accueil');route()}catch(err){viewUnlock(blob,'Mot de passe incorrect.')}}}
 function viewPublish(){setNav('');
  const tok=LS.get(ghKey('tok'),''),pw=LS.get(ghKey('pw'),'');
  app.innerHTML=`<div class="card fade" style="max-width:640px;margin:0 auto"><h1>Publier une nouvelle version</h1>
@@ -1452,6 +1483,57 @@ async function viewPlan(){setNav('manques');
   if(!code)return ask();
   try{show(await decryptBlob(blob,code))}catch(e){LS.set(PLANK,'');ask('Le code enregistré ne correspond plus : saisissez le nouveau code.')}
  }catch(e){box.innerHTML=`<p>${esc(e.message||'Erreur de chargement du plan.')}</p>`}}
+/* ---------- Chronique familiale (lecture pour toute la famille) ----------
+ chronique.enc = récit chiffré avec le mot de passe de l'arbre (même format que l'arbre : PBKDF2 + AES-GCM, gzip),
+ publié par Claude depuis le Claude Doc « Chronique de la famille Delrieu ». Les personnes citées sont notées
+ [[texte|Prénoms NOM|naissance|décès|id]] : l'application retrouve la fiche par l'id, sinon par le nom et les années. */
+let CHR=null,CHRP=null,CHRIDX=null;
+function chrResolve(k){const a=String(k).split('|');const lab=a[0]||'',by=a[1]||'',dy=a[2]||'',id=a[3]||'';const n=norm(lab);
+ if(id&&I(id)&&norm(name(I(id)))===n)return id;
+ if(!CHRIDX||CHRIDX.d!==D){CHRIDX=new Map();CHRIDX.d=D;for(const x in D.I){const nm=norm(name(D.I[x]));if(!CHRIDX.has(nm))CHRIDX.set(nm,[]);CHRIDX.get(nm).push(D.I[x])}}
+ const c=CHRIDX.get(n)||[];const s=v=>v==null?'':String(v);
+ for(const t of[p=>s(p.by)===by&&s(p.dy)===dy,p=>by&&s(p.by)===by,p=>dy&&s(p.dy)===dy]){const r=c.filter(t);if(r.length)return r[0].id}
+ return c.length===1?c[0].id:null}
+function chrParse(text,date){const L=String(text).replace(/\r/g,'').split('\n');const o={date,title:'Chronique familiale',docdate:'',intro:[],secs:[]};let cur=null;
+ for(const l of L){let m;
+  if(m=l.match(/^<!--\s*chronique\s+(\S*)\s*-->/)){o.docdate=m[1];continue}
+  if(m=l.match(/^#\s+(.*)$/)){o.title=m[1].trim();continue}
+  if(m=l.match(/^##\s+(.*)$/)){cur={n:o.secs.length+1,title:m[1].trim(),lines:[],pers:[]};o.secs.push(cur);continue}
+  if(m=l.match(/^@personnes\s+(.*)$/)){if(cur)cur.pers=m[1].split(' ; ').map(s=>s.trim()).filter(Boolean);continue}
+  (cur?cur.lines:o.intro).push(l)}
+ o.intro=o.intro.filter(l=>!/^\d{4}-\d\d-\d\d\b/.test(l.trim()));
+ for(const s of o.secs){s.md=s.lines.join('\n');delete s.lines}return o}
+function chrIndex(){if(!CHR||!D)return;if(CHR.d===D)return;CHR.d=D;CHR.by=new Map();const all=new Set();
+ for(const s of CHR.secs){const ids=new Set();for(const m of s.md.matchAll(/\[\[([^|\]]+)\|([^\]]+)\]\]/g)){const id=chrResolve(m[2]);if(id)ids.add(id)}
+  for(const k of s.pers){const id=chrResolve(k);if(id)ids.add(id)}
+  s.ids=[...ids];for(const id of ids){all.add(id);if(!CHR.by.has(id))CHR.by.set(id,[]);CHR.by.get(id).push(s.n)}}
+ CHR.count=all.size}
+async function loadChronicle(){if(!REMOTE)return null;if(CHRP)return CHRP;
+ CHRP=(async()=>{try{const r=await fetch('chronique.enc?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const blob=await r.text();
+   const t=await decryptBlob(blob,LS.get(ghKey('pw'),''));CHR=chrParse(t,JSON.parse(blob).date);chrIndex();
+   if(D&&/^#?p-/.test(location.hash))route();return CHR}catch(e){console.log('chronique',e);return null}})();
+ return CHRP}
+function chrHTML(md){const toks=[];
+ const src=md.replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g,(m,t,k)=>{toks.push([t,chrResolve(k)]);return'\uE000'+(toks.length-1)+'\uE001'});
+ let h=mdToHtml(src).replace(/(^|[^*\w])\*(?!\s)([^*<>\n]+?)\*(?![*\w])/g,'$1<i>$2</i>');
+ return h.replace(/\uE000(\d+)\uE001/g,(m,i)=>{const[t,id]=toks[+i];return id?`<a class="chl" href="#p-${esc(id)}">${esc(t)}</a>`:esc(t)})}
+const chrShort=t=>t.replace(/\s*:\s.*$/,'');
+async function viewChronicle(n){setNav('chron');lastView='chr';
+ const head=(sub)=>`<div class="mini fade"><div><div class="serif">Chronique familiale</div><div class="meta" id="chm">${sub}</div></div></div>`;
+ if(!REMOTE){app.innerHTML=head('Récit de la famille')+'<div class="card"><p>La chronique familiale n’est disponible que sur le site familial.</p></div>';document.title='Chronique · Memoria';return}
+ if(!CHR)app.innerHTML=head('Chargement…')+'<div class="card"><p class="meta">Chargement de la chronique…</p></div>';
+ const c=await loadChronicle();if(location.hash.slice(1).split('-')[0]!=='chronique')return;
+ if(!c){app.innerHTML=head('Récit de la famille')+'<div class="card"><p>La chronique n’a pas encore été publiée, ou elle n’a pas pu être ouverte. Rechargez la page dans quelques minutes.</p></div>';return}
+ chrIndex();const d=c.docdate?new Date(c.docdate+'T12:00:00'):new Date(c.date);
+ app.innerHTML=head(`Mise à jour le ${d.toLocaleDateString('fr-FR',{dateStyle:'long'})} · ${c.secs.length} parties · ${c.count} personnes citées`)+
+ `<div class="chrw fade"><nav class="card chtoc" aria-label="Sommaire"><div class="chtt">Sommaire</div>${c.secs.map(s=>`<a href="#chronique-${s.n}" class="${n===s.n?'on':''}">${esc(chrShort(s.title))}</a>`).join('')}<p class="meta chtip">Les noms soulignés ouvrent la fiche de la personne.</p></nav>
+ <article class="card chr"><h1 class="serif">${esc(c.title)}</h1>${c.intro.join('').trim()?chrHTML(c.intro.join('\n')):''}
+ ${c.secs.map(s=>`<section class="chs" id="chr-${s.n}"><h2 class="serif">${esc(s.title)}</h2>${chrHTML(s.md)}${s.ids.length?`<div class="chpers"><div class="chpl">Personnes de ce chapitre (${s.ids.length})</div><div class="chips">${s.ids.map(id=>`<a class="chip" href="#p-${esc(id)}">${esc(name(I(id)))}${years(I(id))?` <span class="muted">${esc(years(I(id)))}</span>`:''}</a>`).join('')}</div></div>`:''}<a class="plk chtop" href="#chronique">↑ Sommaire</a></section>`).join('')}
+ </article></div>`;
+ document.title='Chronique · Memoria';
+ if(n){const el=document.getElementById('chr-'+n);if(el)setTimeout(()=>el.scrollIntoView({block:'start'}),30)}}
+function chrSection(id){if(!CHR)return'';chrIndex();const L=CHR.by.get(id);if(!L||!L.length)return'';
+ return`<div class="chbox"><b>Dans la chronique familiale</b><div class="chips">${L.map(n=>{const s=CHR.secs[n-1];return`<a class="chip" href="#chronique-${n}">${esc(chrShort(s.title))}</a>`}).join('')}</div></div>`}
 function researchTabs(cur){const nC=checks().filter(c=>c.lvl!=='info').length;return`<div class="seg2 rtabs">${[['manques','Ancêtres à compléter','miss'],['averifier',`À vérifier (${TODO.length})`,'todo'],['controles',`Contrôles (${nC})`,'chk'],...(REMOTE&&(EDITOR()||ADMIN())?[['plan','Plan de recherche','plan']]:[])].map(([h,l,k])=>`<a class="btn ${cur===k?'on':''}" href="#${h}">${l}</a>`).join('')}</div>`}
 
 /* ---------- carte des lieux de vie (chronologie) ---------- */
@@ -1568,6 +1650,7 @@ const TIPS=[
  [/^#controles$/,'Contrôles de cohérence : dates impossibles ou improbables, doublons possibles, fiches incomplètes.'],
  [/^#medias$/,'Toutes les photos et tous les documents ajoutés aux fiches, classés par personne.'],
  [/^#nouveautes$/,'Quoi de neuf ? Compare deux versions publiées de l’arbre : personnes ajoutées, retirées et fiches modifiées.'],
+ [/^#chronique/,'Chronique familiale : le récit de la famille, chapitre par chapitre, tenu à jour par Claude ; les noms soulignés ouvrent la fiche de la personne.'],
  [/^#plan$/,'Plan de recherche tenu par Claude : tâches par phase, statut et prochaines étapes (administrateur seulement).'],
  [/^#publier$/,'Administration : publier un nouvel export Geneanet (chiffré) sur le site familial.'],
  [/^#commentaires$/,'Tous les commentaires et observations laissés par la famille, du plus récent au plus ancien.'],
@@ -1790,7 +1873,7 @@ function viewHome(){
  const welcome=WELCOME&&!EDITOR();
  app.innerHTML=`<div class="dash fade">
  <section class="dk dtop"><div class="dtl">${LOGO}<div><div class="dname">Memoria <span>· Famille ${esc(fam)}</span></div><div class="meta dsub">${welcome?'Bienvenue ! Cherchez votre nom puis touchez « C’est moi » pour voir vos liens de parenté.':`Vue depuis <a class="plk" href="#p-${esc(ROOT)}">${esc(name(I(ROOT)))}</a>${REMOTE&&REMOTE_DATE?` · version du ${esc(new Date(REMOTE_DATE).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))}`:''}`}</div></div></div>
-  <div class="dacts">${welcome?'<button class="btn p" id="welq">Me chercher</button>':''}<a class="btn${welcome?'':' p'}" href="#arbre-${esc(ROOT)}">Éventail</a><a class="btn" href="#vie-${esc(ROOT)}">Chronologie</a><a class="btn" href="#lien">Quel lien ?</a>${REMOTE?`<a class="btn" href="#medias">Photos${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a><a class="btn" href="#nouveautes">Quoi de neuf</a>`:''}${EDITOR()&&REMOTE?'<button class="btn" id="share">Partager</button><a class="btn" href="#publier">Publier</a>':''}${REMOTE&&(EDITOR()||ADMIN())?'<a class="btn" href="#plan">Plan de recherche</a>':''}${!REMOTE?'<button class="btn" id="chg">Changer de fichier</button>':''}</div></section>
+  <div class="dacts">${welcome?'<button class="btn p" id="welq">Me chercher</button>':''}<a class="btn${welcome?'':' p'}" href="#arbre-${esc(ROOT)}">Éventail</a><a class="btn" href="#vie-${esc(ROOT)}">Chronologie</a>${REMOTE?'<a class="btn" href="#chronique">Chronique</a>':''}<a class="btn" href="#lien">Quel lien ?</a>${REMOTE?`<a class="btn" href="#medias">Photos${MEDIA.items.length?' ('+MEDIA.items.length+')':''}</a><a class="btn" href="#nouveautes">Quoi de neuf</a>`:''}${EDITOR()&&REMOTE?'<button class="btn" id="share">Partager</button><a class="btn" href="#publier">Publier</a>':''}${REMOTE&&(EDITOR()||ADMIN())?'<a class="btn" href="#plan">Plan de recherche</a>':''}${!REMOTE?'<button class="btn" id="chg">Changer de fichier</button>':''}</div></section>
  <section class="dk dkpi"><h3>L’arbre en chiffres</h3><div class="kg">${kpi.map(([n,l,h])=>`<a class="kt" href="${esc(h)}"><b>${n}</b><span>${l}</span></a>`).join('')}</div>
   ${rec.length||fv.length?`<h3 class="dh2">${fv.length?'Favoris':'Consultés récemment'}</h3><div class="dchips">${(fv.length?fv:rec).slice(0,5).map(x=>`<a class="chip" href="#p-${esc(x)}">${esc(first(I(x)))} ${esc(I(x).sur)}</a>`).join('')}</div>`:''}</section>
  <section class="dk dcomp"><h3>Complétude des ancêtres <a class="plk" href="#manques">détail</a></h3><div class="cgs">${bars.join('')}</div>
