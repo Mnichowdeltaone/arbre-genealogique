@@ -183,15 +183,35 @@ details>summary{cursor:pointer}
 .lpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pick{position:relative}.pick .filter{margin:4px 0 0}.pkres{top:52px;z-index:5}
 .lres{margin-top:14px}.lbig{font-size:clamp(24px,5vw,34px);font-weight:700;color:var(--acc);line-height:1.15;margin:4px 0 8px}
 .lpath{list-style:none;padding:0;margin:0;display:grid;gap:6px}.lpath li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;align-items:center}.lpath .la{font-size:12px;color:var(--mut);text-align:right}.lpath li.top .la{color:var(--acc);font-weight:600}
-.hg{padding:12px 8px}.hrow{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.hrow:last-child{border-bottom:0}
-.hl{font-size:12px;color:var(--mut);text-align:right}.hcs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
-.hgrp{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px;border-radius:14px;background:var(--bg);border:1px solid var(--line);position:relative}
-.hof{position:absolute;top:-9px;left:10px;font-size:11px;background:var(--card);padding:0 5px;color:var(--mut);border-radius:6px}
-.hc{width:104px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:8px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);font-size:13px;line-height:1.2}
-.hc.M{border-top-color:var(--m)}.hc.F{border-top-color:var(--f)}.hc img{width:38px;height:38px;border-radius:50%;object-fit:cover}.hc .hy{font-size:11px;color:var(--mut)}.hc b{font-weight:600}
-.hc.me{background:var(--acc);color:#fff;border-color:var(--acc);width:120px}.hc.me .hy{color:#e6f0ea}.hc.sp{opacity:.9}.hc.unk{color:var(--mut);border-style:dashed}
-.hme .hgrp{border-color:var(--acc)}
-@media(max-width:600px){.hrow{grid-template-columns:minmax(0,1fr)}.hl{text-align:center}.hc{width:94px}}
+.hg{padding:12px 8px}.hwrap{overflow-x:auto;padding-bottom:6px}.hin{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center}
+.ht ul{display:flex;justify-content:center;margin:0;padding:22px 0 0;position:relative}
+.ht li{list-style:none;position:relative;padding:22px 5px 0;display:flex;flex-direction:column;align-items:center}
+.ht li::before,.ht li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:22px;border-top:2px solid var(--missl)}
+.ht li::after{right:auto;left:50%;border-left:2px solid var(--missl)}
+.ht li:only-child::before{display:none}.ht li:only-child::after{border-top:0}
+.ht li:first-child::before,.ht li:last-child::after{border:0 none}
+.ht li:last-child::before{border-right:2px solid var(--missl);border-radius:0 10px 0 0}
+.ht li:first-child::after{border-radius:10px 0 0 0}
+.ht li:only-child::after{border-radius:0}
+.ht ul ul::before,.ht ul.d0::before{content:'';position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--missl)}
+.ht ul.r{padding:0}.ht ul.r>li{padding:0}.ht ul.r>li::before,.ht ul.r>li::after{display:none}
+.at{transform:scaleY(-1)}.at .hc{transform:scaleY(-1)}
+.hc{width:118px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:8px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--line);font-size:13px;line-height:1.2;color:inherit;position:relative}
+.hc.M{border-top-color:var(--m)}.hc.F{border-top-color:var(--f)}.hc img{width:36px;height:36px;border-radius:50%;object-fit:cover}.hc .hy{font-size:11px;color:var(--mut)}.hc b{font-weight:600}
+.hc:hover{box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.hrl{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);line-height:1.15;margin-bottom:1px}
+.hc.me{background:var(--acc);color:#fff;border-color:var(--acc);width:134px;min-height:84px;font-size:14px}.hc.me .hy,.hc.me .hrl{color:#e6f0ea}
+.hc.unk{color:var(--mut);border-style:dashed;border-top-width:1px;min-height:60px;font-size:12px;background:transparent}
+.hup{font-size:10px;color:var(--acc)}
+.hu{width:max-content;max-width:210px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;padding:6px 10px;border-radius:12px;background:var(--bg);border:1.5px dashed var(--missl);font-size:13px;line-height:1.25}
+.hu .hrl{text-transform:none;font-size:11px;letter-spacing:0}.hu.M{border-color:var(--m)}.hu.F{border-color:var(--f)}.hu .hun{font-weight:600;color:inherit}.hu a.hun:hover{text-decoration:underline}.hu .hy{font-size:11px;color:var(--mut)}.hmd{font-size:11.5px;color:var(--mut)}
+.hsp{font-size:11.5px;color:var(--mut);margin-top:4px;max-width:118px;text-align:center;line-height:1.25}.hsp a{color:inherit}.hsp a:hover{color:var(--acc)}
+.hgc{margin-top:6px;width:118px;border-left:2px solid var(--missl);padding:2px 0 2px 8px;display:flex;flex-direction:column;gap:3px;text-align:left}
+.hgh{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.hgi{display:block;font-size:12px;line-height:1.25;padding:3px 6px;border-radius:7px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);color:inherit}.hgi.M{border-left-color:var(--m)}.hgi.F{border-left-color:var(--f)}.hgi:hover{border-color:var(--acc)}
+.hnone{font-size:12px;color:var(--mut);margin-top:6px;text-align:center}
+.hsib{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hsib .hgi{display:inline-block}
+@media(max-width:600px){.hc{width:104px;font-size:12px}.hc.me{width:118px}.hgc,.hsp{width:104px;max-width:104px}}
 .lvopt{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 .livret{max-width:820px;margin:18px auto 0;background:#fff;color:#1f2328;padding:28px clamp(16px,4vw,44px);border:1px solid var(--line);border-radius:12px}
 .lv-cover{border-bottom:2px solid #2e6b4f;padding-bottom:14px;margin-bottom:10px}.lv-cover h1{color:#1f2328}.lv-k{font-size:12px;color:#2e6b4f;font-weight:600}.lv-cover .meta,.livret .meta{color:#69707a}.lv-legend{font-size:12px}
@@ -1189,21 +1209,40 @@ app.addEventListener('click',e=>{const s=e.target.closest('[data-pkset]');if(s){
 /* ---------- 6. sablier ---------- */
 function viewHourglass(id){visit(id);setNav('');const p=I(id),pr=parents(p);
  const rr=relation(id),LINE=new Set(rr?rr.path:[]),me=first(I(ROOT));
- const card=(x,cls='')=>{if(!x||!I(x))return`<div class="hc unk ${cls}">?</div>`;const q=I(x),ph=portrait(x),onl=LINE.has(x)&&x!==id,so=ANC.get(x);
-  return`<a class="hc ${q.sex} ${cls}${onl?' line':''}" href="#sablier-${esc(x)}"${onl?` title="Sur la lignée qui mène à ${esc(me)}"`:''}>${onl?`<span class="hmark">${x===ROOT?'Référence':'vers '+esc(me)}</span>`:''}${ph?`<img src="${esc(ph.thumb)}" alt="">`:''}<span class="hn">${esc(first(q))}<br><b>${esc(q.sur)}</b></span><span class="hy">${esc(years(q))}</span>${so&&x!==ROOT?`<span class="hso">Sosa ${so.sosa}</span>`:''}</a>`};
+ const ANCL={f:'Père',m:'Mère',ff:'Grand-père paternel',fm:'Grand-mère paternelle',mf:'Grand-père maternel',mm:'Grand-mère maternelle'};
+ const rl=path=>ANCL[path]||(path.endsWith('f')?'Arrière-grand-père':'Arrière-grand-mère')+(path[0]==='f'?' (pat.)':' (mat.)');
+ const card=(x,lab,cls='')=>{const q=I(x),ph=portrait(x),onl=LINE.has(x)&&x!==id,so=ANC.get(x);
+  return`<a class="hc ${q.sex} ${cls}${onl?' line':''}" href="#sablier-${esc(x)}"${onl?` title="Sur la lignée qui mène à ${esc(me)}"`:''}>${onl?`<span class="hmark">${x===ROOT?'Référence':'vers '+esc(me)}</span>`:''}${lab?`<span class="hrl">${esc(lab)}</span>`:''}${ph?`<img src="${esc(ph.thumb)}" alt="">`:''}<span class="hn">${esc(first(q))}<br><b>${esc(q.sur)}</b></span><span class="hy">${esc(years(q))||'&nbsp;'}</span>${so&&x!==ROOT?`<span class="hso">Sosa ${so.sosa}</span>`:''}</a>`};
+ const unk=lab=>`<div class="hc unk"><span class="hrl">${esc(lab)}</span><span class="hn">non renseigné${/(mère|Mère)/.test(lab)?'e':''}</span></div>`;
+ /* ascendance : arbre inversé, 3 générations */
+ const AD=matchMedia('(max-width:600px)').matches?2:3;
+ const anc=(x,path,d)=>{if(!x||!I(x))return`<li>${unk(rl(path))}</li>`;const q=parents(I(x)),has=(q.f&&I(q.f))||(q.m&&I(q.m));
+  const more=d>=AD&&has?`<span class="hup">▲ ascendance</span>`:'';
+  return`<li>${card(x,rl(path),more?'hasup':'')}${d<AD&&has?`<ul>${anc(q.f,path+'f',d+1)}${anc(q.m,path+'m',d+1)}</ul>`:''}</li>`};
+ const hasP=(pr.f&&I(pr.f))||(pr.m&&I(pr.m));
+ const ancT=`<ul class="r"><li>${card(id,'','me')}${hasP?`<ul>${anc(pr.f,'f',1)}${anc(pr.m,'m',1)}</ul>`:''}</li></ul>`;
+ /* descendance : une branche par union, enfants dessous, petits-enfants listés sous chaque enfant */
+ const us=unions(p),ord=i=>us.length>1?(i===0?'1re union':(i+1)+'e union'):'Union';
+ const kidCard=c=>{const q=I(c),cu=unions(q),sp=cu.map(u=>u.sp).filter(x=>x&&I(x));
+  const gcs=cu.map(u=>({u,ch:u.f.ch.filter(I)})).filter(x=>x.ch.length);
+  const gl=gcs.length?`<div class="hgc">${gcs.map(g=>`<div class="hgh">Enfants${g.u.sp&&I(g.u.sp)?` avec ${esc(first(I(g.u.sp)))}`:''} :</div>${g.ch.map(k=>`<a class="hgi ${I(k).sex}" href="#sablier-${esc(k)}"><b>${esc(first(I(k)))}</b> ${esc(years(I(k)))}</a>`).join('')}`).join('')}</div>`:'';
+  return`<li>${card(c,q.sex==='F'?'Fille':q.sex==='M'?'Fils':'Enfant')}${sp.length?`<div class="hsp">∞ ${sp.map(x=>`<a href="#sablier-${esc(x)}">${esc(name(I(x)))}</a>`).join('<br>∞ ')}</div>`:''}${gl}</li>`};
+ const uNode=(u,i)=>{const sp=u.sp&&I(u.sp)?I(u.sp):null,m=u.f.marr,ch=u.f.ch.filter(I);
+  const md=m?((m.date?'le '+fdate(m.date):'')+(m.place?' à '+m.place.short:'')).trim():'';
+  const box=`<div class="hu${sp?' '+sp.sex:''}"><span class="hrl">${ord(i)}</span>${sp?`<a class="hun" href="#sablier-${esc(u.sp)}">∞ ${esc(name(sp))}</a><span class="hy">${esc(years(sp))}</span>`:'<span class="hun">∞ conjoint non renseigné</span>'}${md?`<span class="hmd">mariés ${esc(md)}</span>`:''}</div>`;
+  return`<li>${box}${ch.length?`<ul>${ch.map(kidCard).join('')}</ul>`:'<div class="hnone">pas d’enfant connu</div>'}</li>`};
+ const desT=us.length?`<ul class="d0">${us.map(uNode).join('')}</ul>`:'';
+ /* fratrie */
+ const sib=[...new Set(p.famc.flatMap(fid=>D.F[fid].ch))].filter(x=>x!==id&&I(x));
  let via='';if(rr&&id!==ROOT){const i=rr.path.indexOf(id),nx=rr.path[i-1];if(nx&&I(nx)){const down=rr.dP===0;via=`<div class="hvia"><span class="hdot"></span>${down?`La lignée vers <b>${esc(name(I(ROOT)))}</b> passe par <a class="plk" href="#sablier-${esc(nx)}">${esc(name(I(nx)))}</a>`:`Lien avec <b>${esc(name(I(ROOT)))}</b> : ${esc(rr.label.toLowerCase())} — la lignée passe par <a class="plk" href="#sablier-${esc(nx)}">${esc(name(I(nx)))}</a>`}</div>`}}
- const gp=pr.f?parents(I(pr.f)):{},gm=pr.m?parents(I(pr.m)):{};
- const kids=unions(p).map(u=>({u,ch:u.f.ch.filter(I)}));
- const row=(label,html)=>html?`<div class="hrow"><div class="hl">${label}</div><div class="hcs">${html}</div></div>`:'';
- const gk=kids.flatMap(k=>k.ch).map(c=>({c,gc:children(I(c)).filter(I)})).filter(x=>x.gc.length);
- app.innerHTML=`<div class="mini fade"><div><div class="serif">Sablier de ${esc(name(p))}</div><div class="meta">Ancêtres au-dessus, descendants en dessous · touchez une personne pour recentrer</div></div><div class="acts" style="margin:0"><a class="btn p" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#lien-${esc(ROOT)}-${esc(id)}">Lien avec ${esc(first(I(ROOT)))}</a></div></div>
- ${via}<div class="hg card fade">
- ${row('Grands-parents',`<div class="hgrp">${card(gp.f)}${card(gp.m)}</div><div class="hgrp">${card(gm.f)}${card(gm.m)}</div>`)}
- ${row('Parents',`<div class="hgrp">${card(pr.f)}${card(pr.m)}</div>`)}
- <div class="hrow hme"><div class="hl">&nbsp;</div><div class="hcs"><div class="hgrp">${card(id,'me')}${kids.map(k=>k.u.sp?card(k.u.sp,'sp'):'').join('')}</div></div></div>
- ${kids.some(k=>k.ch.length)?row('Enfants',kids.filter(k=>k.ch.length).map(k=>`<div class="hgrp"${kids.length>1&&k.u.sp?` title="avec ${esc(name(I(k.u.sp)))}"`:''}>${k.ch.map(c=>card(c)).join('')}</div>`).join('')):'<div class="meta" style="text-align:center;padding:10px">Pas d’enfant connu</div>'}
- ${gk.length?row('Petits-enfants',gk.map(x=>`<div class="hgrp"><span class="hof">de ${esc(first(I(x.c)))}</span>${x.gc.map(c=>card(c)).join('')}</div>`).join('')):''}
- </div>`;document.title='Sablier · '+name(p)}
+ app.innerHTML=`<div class="mini fade"><div><div class="serif">Sablier de ${esc(name(p))}</div><div class="meta">Ancêtres au-dessus, descendants en dessous · chaque trait relie un enfant à ses deux parents · touchez une personne pour recentrer</div></div><div class="acts" style="margin:0"><a class="btn p" href="#p-${esc(id)}">Fiche</a><a class="btn" href="#lien-${esc(ROOT)}-${esc(id)}">Lien avec ${esc(first(I(ROOT)))}</a></div></div>
+ ${via}<div class="hg card fade"><div class="hwrap"><div class="hin">
+ <div class="ht at">${ancT}</div>${desT?`<div class="ht dt">${desT}</div>`:'<div class="hnone" style="margin-top:10px">Pas d’union ni d’enfant connu</div>'}
+ </div></div>
+ ${sib.length?`<div class="hsib"><span class="hgh">Frères et sœurs${pr.f&&I(pr.f)&&pr.m&&I(pr.m)?` (enfants de ${esc(first(I(pr.f)))} et ${esc(first(I(pr.m)))})`:''} :</span> ${sib.map(x=>`<a class="hgi ${I(x).sex}" href="#sablier-${esc(x)}"><b>${esc(first(I(x)))}</b> ${esc(years(I(x)))}</a>`).join('')}</div>`:''}
+ </div>`;
+ const w=app.querySelector('.hwrap'),c=app.querySelector('.at .hc.me');if(w&&c)w.scrollLeft=Math.max(0,c.getBoundingClientRect().left-w.getBoundingClientRect().left+w.scrollLeft-(w.clientWidth-c.offsetWidth)/2);
+ document.title='Sablier · '+name(p)}
 /* ---------- 7. livret ---------- */
 let LIV=LS.get('livret',{type:'desc',gen:3,notes:true,photos:true});
 function livretPeople(id){const L=[];
@@ -1514,7 +1553,7 @@ const TIPS=[
  [/^#p-/,'Ouvre la fiche de la personne : dates, lieux, parents, unions, enfants, notes, photos et commentaires.'],
  [/^#arbre-/,'Éventail des ancêtres : chaque anneau est une génération ; touchez un ancêtre pour recentrer l’éventail sur lui.'],
  [/^#vie-/,'Chronologie de la vie : événements personnels et familiaux année par année, avec l’âge, le contexte historique et la carte des lieux.'],
- [/^#sablier-/,'Arbre en sablier : grands-parents et parents au-dessus, enfants et petits-enfants en dessous. Le repère doré montre la lignée vers la personne de référence.'],
+ [/^#sablier-/,'Arbre en sablier : trois générations d’ancêtres au-dessus, puis chaque union avec ses propres enfants, et les petits-enfants listés sous chaque enfant. Les traits relient chaque enfant à ses deux parents ; le repère doré montre la lignée vers la personne de référence.'],
  [/^#desc-/,'Descendance : tous les descendants connus, branche par branche ; touchez ▸ pour déplier.'],
  [/^#lien/,'Quel lien entre nous ? Choisissez deux personnes pour connaître leur lien de parenté et le chemin qui les relie.'],
  [/^#livret-/,'Livret de famille imprimable : fiches de toute une branche (ascendance ou descendance), à enregistrer en PDF.'],
